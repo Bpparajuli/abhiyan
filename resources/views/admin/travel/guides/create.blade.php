@@ -1,0 +1,124 @@
+@extends('layouts.admin')
+
+@section('content')
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Add New Tour Guide</h1>
+    </div>
+
+    <form method="POST" action="{{ route('admin.guides.store') }}" enctype="multipart/form-data">
+        @csrf
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Basic Information</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Full Name *</label>
+                            <input type="text" name="name" required
+                                class="mt-1 block w-full rounded-md border-gray-300">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Email</label>
+                                <input type="email" name="email" class="mt-1 block w-full rounded-md border-gray-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Phone</label>
+                                <input type="text" name="phone" class="mt-1 block w-full rounded-md border-gray-300">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Biography *</label>
+                            <textarea name="bio" rows="5" required class="mt-1 block w-full rounded-md border-gray-300"
+                                placeholder="Describe the guide's background, expertise, experience..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Professional Details</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Years of Experience</label>
+                            <input type="number" name="years_experience" min="0" max="50" value="0"
+                                class="mt-1 block w-full rounded-md border-gray-300">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Daily Rate (USD) *</label>
+                            <input type="number" name="daily_rate" step="0.01" required
+                                class="mt-1 block w-full rounded-md border-gray-300">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Hourly Rate (USD)</label>
+                            <input type="number" name="hourly_rate" step="0.01"
+                                class="mt-1 block w-full rounded-md border-gray-300">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Languages Spoken</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        @foreach ($allLanguages as $language)
+                            <label class="flex items-center">
+                                <input type="checkbox" name="languages[]" value="{{ $language }}"
+                                    class="rounded border-gray-300">
+                                <span class="ml-2 text-sm">{{ $language }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Specializations</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        @foreach ($allSpecializations as $specialization)
+                            <label class="flex items-center">
+                                <input type="checkbox" name="specializations[]" value="{{ $specialization }}"
+                                    class="rounded border-gray-300">
+                                <span class="ml-2 text-sm">{{ $specialization }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Profile Image</h2>
+                    <input type="file" name="profile_image" accept="image/*" class="mt-1 block w-full text-sm">
+                    <p class="text-xs text-gray-500 mt-1">Recommended: 400x400px square image</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Portfolio Images</h2>
+                    <input type="file" name="portfolio_images[]" multiple accept="image/*"
+                        class="mt-1 block w-full text-sm">
+                    <p class="text-xs text-gray-500 mt-1">You can select multiple images</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Status</h2>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_active" value="1" checked class="rounded">
+                            <span class="ml-2">Active (visible on website)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_featured" value="1" class="rounded">
+                            <span class="ml-2">Featured (show on homepage)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-end space-x-3">
+            <a href="{{ route('admin.guides.index') }}"
+                class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Cancel</a>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Create
+                Guide</button>
+        </div>
+    </form>
+@endsection

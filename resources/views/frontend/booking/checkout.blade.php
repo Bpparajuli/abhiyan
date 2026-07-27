@@ -1,0 +1,178 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="bg-gray-100 min-h-screen py-12">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Booking Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h2 class="text-xl font-semibold mb-4">Your Information</h2>
+
+                        <form method="POST" action="{{ route('booking.store') }}" id="bookingForm">
+                            @csrf
+
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Full Name *</label>
+                                        <input type="text" name="customer_name" required
+                                            class="mt-1 block w-full rounded-md border-gray-300">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Email *</label>
+                                        <input type="email" name="customer_email" required
+                                            class="mt-1 block w-full rounded-md border-gray-300">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Phone Number *</label>
+                                    <input type="tel" name="customer_phone" required
+                                        class="mt-1 block w-full rounded-md border-gray-300">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Travel Start Date *</label>
+                                        <input type="date" name="travel_start_date" required
+                                            class="mt-1 block w-full rounded-md border-gray-300"
+                                            min="{{ date('Y-m-d', strtotime('+1 day')) }}">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Travel End Date *</label>
+                                        <input type="date" name="travel_end_date" required
+                                            class="mt-1 block w-full rounded-md border-gray-300"
+                                            min="{{ date('Y-m-d', strtotime('+2 days')) }}">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Number of Travelers *</label>
+                                    <input type="number" name="number_of_travelers" min="1" max="20"
+                                        value="1" required class="mt-1 block w-full rounded-md border-gray-300">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Special Requests</label>
+                                    <textarea name="special_requests" rows="3" class="mt-1 block w-full rounded-md border-gray-300"
+                                        placeholder="Any special requirements or requests..."></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+                        <h2 class="text-xl font-semibold mb-4">Your Cart</h2>
+
+                        <div class="space-y-3 mb-4">
+                            @foreach ($items as $item)
+                                <div class="flex justify-between items-center border-b pb-2">
+                                    <div>
+                                        <span class="text-sm text-gray-500">{{ ucfirst($item['type']) }}</span>
+                                        <p class="font-medium">{{ $item['name'] }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-semibold">${{ number_format($item['price'], 2) }}</p>
+                                        <form action="{{ route('booking.remove-from-cart') }}" method="POST"
+                                            class="inline">
+                                            @csrf
+                                            <input type="hidden" name="type" value="{{ $item['type'] }}">
+                                            <input type="hidden" name="id" value="{{ $item['id'] }}">
+                                            <button type="submit"
+                                                class="text-red-600 text-xs hover:text-red-800">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div id="price-summary">
+                            <div class="flex justify-between text-gray-600 mb-2">
+                                <span>Subtotal:</span>
+                                <span id="subtotal">$0</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600 mb-2">
+                                <span>Tax (13%):</span>
+                                <span id="tax">$0</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-lg border-t pt-2">
+                                <span>Total:</span>
+                                <span id="total" class="text-indigo-600">$0</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" form="bookingForm"
+                            class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold">
+                            Confirm Booking
+                        </button>
+
+                        <div class="mt-4 text-center">
+                            <a href="{{ route('packages.index') }}" class="text-indigo-600 hover:text-indigo-800 text-sm">+
+                                Add more items</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculate price dynamically based on dates and travelers
+        const items = @json($items);
+        const baseItemsTotal = {{ collect($items)->sum('price') }};
+
+        function calculatePrice() {
+            const startDate = document.querySelector('input[name="travel_start_date"]').value;
+            const endDate = document.querySelector('input[name="travel_end_date"]').value;
+            const travelers = parseInt(document.querySelector('input[name="number_of_travelers"]').value) || 1;
+
+            if (!startDate || !endDate) {
+                document.getElementById('subtotal').innerText = '$0';
+                document.getElementById('tax').innerText = '$0';
+                document.getElementById('total').innerText = '$0';
+                return;
+            }
+
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+
+            // For now, simple calculation: base price * days * travelers
+            const subtotal = baseItemsTotal * (days > 0 ? days : 1) * travelers;
+            const tax = subtotal * 0.13;
+            const total = subtotal + tax;
+
+            document.getElementById('subtotal').innerText = '$' + subtotal.toLocaleString(undefined, {
+                minimumFractionDigits: 2
+            });
+            document.getElementById('tax').innerText = '$' + tax.toLocaleString(undefined, {
+                minimumFractionDigits: 2
+            });
+            document.getElementById('total').innerText = '$' + total.toLocaleString(undefined, {
+                minimumFractionDigits: 2
+            });
+        }
+
+        document.querySelector('input[name="travel_start_date"]').addEventListener('change', calculatePrice);
+        document.querySelector('input[name="travel_end_date"]').addEventListener('change', calculatePrice);
+        document.querySelector('input[name="number_of_travelers"]').addEventListener('input', calculatePrice);
+
+        // Set min end date based on start date
+        document.querySelector('input[name="travel_start_date"]').addEventListener('change', function() {
+            const endDateInput = document.querySelector('input[name="travel_end_date"]');
+            endDateInput.min = this.value;
+            if (endDateInput.value && endDateInput.value <= this.value) {
+                endDateInput.value = '';
+            }
+            calculatePrice();
+        });
+
+        calculatePrice();
+    </script>
+@endsection
