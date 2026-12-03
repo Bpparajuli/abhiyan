@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'editor.access' => \App\Http\Middleware\EditorAccessMiddleware::class,
             'staff.config' => \App\Http\Middleware\StaffConfigMiddleware::class,
+            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        ]);
+
+        $middleware->web(append: [
+            \App\Http\Middleware\InactivityLogout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

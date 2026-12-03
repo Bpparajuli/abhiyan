@@ -49,6 +49,11 @@ class RentalController extends Controller
         $data['features'] = $request->features ?? [];
         $data['created_by'] = auth()->id();
         $data['is_available'] = $request->has('is_available');
+        $data['is_featured'] = $request->has('is_featured');
+
+        if ($request->hasFile('featured_image')) {
+            $data['featured_image'] = $request->file('featured_image')->store('rentals', 'public');
+        }
 
         Rental::create($data);
 
@@ -82,6 +87,19 @@ class RentalController extends Controller
         $data['features'] = $request->features ?? [];
         $data['updated_by'] = auth()->id();
         $data['is_available'] = $request->has('is_available');
+        $data['is_featured'] = $request->has('is_featured');
+
+        if ($request->hasFile('featured_image')) {
+            if ($rental->featured_image) {
+                Storage::disk('public')->delete($rental->featured_image);
+            }
+            $data['featured_image'] = $request->file('featured_image')->store('rentals', 'public');
+        }
+
+        if ($rental->featured_image && !$request->hasFile('featured_image') && $request->remove_featured_image) {
+            Storage::disk('public')->delete($rental->featured_image);
+            $data['featured_image'] = null;
+        }
 
         $rental->update($data);
 

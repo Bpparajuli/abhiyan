@@ -34,6 +34,7 @@
     <!-- Footer -->
     @include('frontend.partials.footer')
 
+    @include('partials.inactivity-timer')
     @stack('scripts')
 </body>
 

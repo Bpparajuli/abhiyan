@@ -96,6 +96,21 @@
 
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
+                    @if($rental->featured_image)
+                        <img src="{{ Storage::url($rental->featured_image) }}" class="w-full h-32 object-cover rounded mb-3">
+                    @endif
+                    <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
+                    <p class="text-xs text-gray-500 mt-1">Recommended size: 1200x800px</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Short Description</h2>
+                    <textarea name="short_description" rows="3" class="mt-1 block w-full rounded-md border-gray-300">{{ old('short_description', $rental->short_description) }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1">Brief description for homepage display</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Images</h2>
                     @if ($rental->images && count($rental->images) > 0)
                         <div class="grid grid-cols-3 gap-2 mb-3">
@@ -135,11 +150,18 @@
 
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Status</h2>
-                    <label class="flex items-center">
-                        <input type="checkbox" name="is_available" value="1" @checked(old('is_available', $rental->is_available))
-                            class="rounded">
-                        <span class="ml-2">Available for booking</span>
-                    </label>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_available" value="1" @checked(old('is_available', $rental->is_available))
+                                class="rounded">
+                            <span class="ml-2">Available for booking</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $rental->is_featured))
+                                class="rounded">
+                            <span class="ml-2">Featured (show on homepage)</span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>

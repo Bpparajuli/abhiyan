@@ -10,9 +10,22 @@
                 <h4 class="font-semibold mb-4">Quick Links</h4>
                 <ul class="space-y-2 text-gray-400">
                     <li><a href="{{ route('packages.index') }}" class="hover:text-white">Packages</a></li>
+                    <li><a href="{{ route('destinations.index') }}" class="hover:text-white">Destinations</a></li>
                     <li><a href="{{ route('hotels.index') }}" class="hover:text-white">Hotels</a></li>
                     <li><a href="{{ route('blog.index') }}" class="hover:text-white">Blog</a></li>
                     <li><a href="{{ route('contact.index') }}" class="hover:text-white">Contact</a></li>
+                    @guest
+                        <li><a href="{{ route('login') }}" class="hover:text-white">Login</a></li>
+                        <li><a href="{{ route('register') }}" class="hover:text-white">Register</a></li>
+                    @else
+                        <li><a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('staff.dashboard') }}" class="hover:text-white">My Dashboard</a></li>
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="hover:text-white">Logout ({{ auth()->user()->name }})</button>
+                            </form>
+                        </li>
+                    @endguest
                 </ul>
             </div>
             <div>

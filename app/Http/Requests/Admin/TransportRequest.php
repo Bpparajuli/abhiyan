@@ -22,6 +22,9 @@ class TransportRequest extends FormRequest
             'capacity' => 'nullable|integer|min:1',
             'departure_times' => 'nullable|array',
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
+            'short_description' => 'nullable|string|max:500',
+            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
     }
 }

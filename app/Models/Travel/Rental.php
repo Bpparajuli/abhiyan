@@ -16,6 +16,7 @@ class Rental extends Model
     protected $fillable = [
         'type',
         'name',
+        'short_description',
         'brand',
         'model',
         'year',
@@ -26,7 +27,9 @@ class Rental extends Model
         'security_deposit',
         'features',
         'images',
+        'featured_image',
         'is_available',
+        'is_featured',
         'quantity_available',
         'terms_conditions',
         'created_by',
@@ -37,6 +40,7 @@ class Rental extends Model
         'features' => 'array',
         'images' => 'array',
         'is_available' => 'boolean',
+        'is_featured' => 'boolean',
         'price_per_day' => 'decimal:2',
         'price_per_week' => 'decimal:2',
         'security_deposit' => 'decimal:2',
@@ -75,6 +79,16 @@ class Rental extends Model
             'equipment' => 'bg-gray-100 text-gray-800',
         ];
         return $badges[$this->type] ?? 'bg-gray-100 text-gray-800';
+    }
+
+    public function getFeaturedImageUrlAttribute()
+    {
+        return $this->featured_image ? asset('storage/' . $this->featured_image) : asset('images/rental-placeholder.jpg');
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
     }
 
     public function scopeAvailable($query)

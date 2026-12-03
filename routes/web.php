@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\Travel\HotelController as AdminHotelController;
 use App\Http\Controllers\Admin\Travel\TransportController as AdminTransportController;
 use App\Http\Controllers\Admin\Travel\RentalController as AdminRentalController;
 use App\Http\Controllers\Admin\Travel\GuideProfileController as AdminGuideProfileController;
+use App\Http\Controllers\Admin\Travel\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\Travel\BookingController as AdminBookingController;
 
 use App\Http\Controllers\Admin\Tasks\TaskController as AdminTaskController;
@@ -48,6 +49,7 @@ use App\Http\Controllers\Frontend\HotelController;
 use App\Http\Controllers\Frontend\TransportController;
 use App\Http\Controllers\Frontend\RentalController;
 use App\Http\Controllers\Frontend\GuideController;
+use App\Http\Controllers\Frontend\DestinationController;
 use App\Http\Controllers\Frontend\BookingController;
 
 use App\Http\Controllers\Frontend\BlogController;
@@ -100,6 +102,13 @@ Route::get('/packages', [PackageController::class, 'index'])
 
 Route::get('/packages/{slug}', [PackageController::class, 'show'])
     ->name('packages.show');
+
+// ================= DESTINATIONS =================
+Route::get('/destinations', [DestinationController::class, 'index'])
+    ->name('destinations.index');
+
+Route::get('/destinations/{slug}', [DestinationController::class, 'show'])
+    ->name('destinations.show');
 
 // ================= HOTELS =================
 Route::get('/hotels', [HotelController::class, 'index'])
@@ -352,6 +361,18 @@ Route::prefix('admin')
 
         /*
         |--------------------------------------------------------------------------
+        | DESTINATIONS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource('destinations', AdminDestinationController::class)
+            ->except(['show']);
+
+        Route::post('/destinations/{destination}/toggle-active', [AdminDestinationController::class, 'toggleActive'])
+            ->name('destinations.toggle-active');
+
+        /*
+        |--------------------------------------------------------------------------
         | BOOKINGS
         |--------------------------------------------------------------------------
         */
@@ -463,6 +484,9 @@ Route::prefix('admin')
         */
 
         Route::resource('pages', AdminPageController::class);
+
+        // Menus
+        Route::resource('menus', \App\Http\Controllers\Admin\Content\MenuController::class);
 
         Route::put('/pages/{id}/restore', [AdminPageController::class, 'restore'])
             ->name('pages.restore');

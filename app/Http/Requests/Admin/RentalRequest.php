@@ -23,6 +23,9 @@ class RentalRequest extends FormRequest
             'features' => 'nullable|array',
             'quantity_available' => 'integer|min:0',
             'is_available' => 'boolean',
+            'is_featured' => 'boolean',
+            'short_description' => 'nullable|string|max:500',
+            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
     }
 }

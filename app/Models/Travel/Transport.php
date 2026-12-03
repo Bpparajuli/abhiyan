@@ -16,6 +16,7 @@ class Transport extends Model
     protected $fillable = [
         'type',
         'name',
+        'short_description',
         'company_name',
         'from_location',
         'to_location',
@@ -27,7 +28,9 @@ class Transport extends Model
         'departure_times',
         'amenities',
         'images',
+        'featured_image',
         'is_active',
+        'is_featured',
         'created_by',
         'updated_by'
     ];
@@ -37,6 +40,7 @@ class Transport extends Model
         'amenities' => 'array',
         'images' => 'array',
         'is_active' => 'boolean',
+        'is_featured' => 'boolean',
         'price_per_person' => 'decimal:2',
         'private_price' => 'decimal:2',
     ];
@@ -61,9 +65,19 @@ class Transport extends Model
         return $this->from_location . ' → ' . $this->to_location;
     }
 
+    public function getFeaturedImageUrlAttribute()
+    {
+        return $this->featured_image ? asset('storage/' . $this->featured_image) : asset('images/transport-placeholder.jpg');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
     }
 
     public function scopeByType($query, $type)

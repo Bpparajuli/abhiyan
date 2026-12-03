@@ -114,6 +114,8 @@
             <div x-show="travelOpen && sidebarOpen" x-cloak class="pl-8 space-y-1 mt-1">
                 <a href="{{ route('admin.packages.index') }}"
                     class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">📦 Packages</a>
+                <a href="{{ route('admin.destinations.index') }}"
+                    class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">🌍 Destinations</a>
                 <a href="{{ route('admin.hotels.index') }}"
                     class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">🏨 Hotels</a>
                 <a href="{{ route('admin.transports.index') }}"
@@ -152,6 +154,8 @@
                     class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">🖼️ Photos</a>
                 <a href="{{ route('admin.pages.index') }}"
                     class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">📄 Pages</a>
+                <a href="{{ route('admin.menus.index') }}"
+                    class="flex items-center px-4 py-2 text-sm hover:bg-gray-800 rounded">📋 Menus</a>
             </div>
         </div>
 

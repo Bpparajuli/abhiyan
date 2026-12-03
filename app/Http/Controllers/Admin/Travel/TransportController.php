@@ -37,6 +37,11 @@ class TransportController extends Controller
         $data['amenities'] = $request->amenities ?? [];
         $data['created_by'] = auth()->id();
         $data['is_active'] = $request->has('is_active');
+        $data['is_featured'] = $request->has('is_featured');
+
+        if ($request->hasFile('featured_image')) {
+            $data['featured_image'] = $request->file('featured_image')->store('transports', 'public');
+        }
 
         Transport::create($data);
 
@@ -57,6 +62,14 @@ class TransportController extends Controller
         $data['amenities'] = $request->amenities ?? [];
         $data['updated_by'] = auth()->id();
         $data['is_active'] = $request->has('is_active');
+        $data['is_featured'] = $request->has('is_featured');
+
+        if ($request->hasFile('featured_image')) {
+            if ($transport->featured_image) {
+                Storage::disk('public')->delete($transport->featured_image);
+            }
+            $data['featured_image'] = $request->file('featured_image')->store('transports', 'public');
+        }
 
         $transport->update($data);
 

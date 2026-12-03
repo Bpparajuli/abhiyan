@@ -51,6 +51,7 @@
         </div>
     </div>
 
+    @include('partials.inactivity-timer')
     @stack('scripts')
 </body>
 

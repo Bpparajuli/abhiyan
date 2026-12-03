@@ -98,6 +98,12 @@
 
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
+                    <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
+                    <p class="text-xs text-gray-500 mt-1">Recommended size: 1200x800px</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Amenities</h2>
                     <div class="space-y-2">
                         @php
@@ -122,11 +128,23 @@
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Short Description</h2>
+                    <textarea name="short_description" rows="3" class="mt-1 block w-full rounded-md border-gray-300">{{ old('short_description') }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1">Brief description for homepage display</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Status</h2>
-                    <label class="flex items-center">
-                        <input type="checkbox" name="is_active" value="1" checked class="rounded">
-                        <span class="ml-2">Active (visible on website)</span>
-                    </label>
+                    <div class="space-y-3">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_active" value="1" checked class="rounded">
+                            <span class="ml-2">Active (visible on website)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="is_featured" value="1" class="rounded">
+                            <span class="ml-2">Featured (show on homepage)</span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
