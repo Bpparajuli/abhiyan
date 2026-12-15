@@ -5,7 +5,7 @@
         <h1 class="text-2xl font-bold text-gray-900">Add New Transport</h1>
     </div>
 
-    <form method="POST" action="{{ route('admin.transports.store') }}">
+    <form method="POST" action="{{ route('admin.transports.store') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

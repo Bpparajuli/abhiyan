@@ -34,6 +34,8 @@
                     <li><a href="{{ route('faqs.index') }}" class="hover:text-white">FAQs</a></li>
                     <li><a href="{{ route('booking.status') }}" class="hover:text-white">Booking Status</a></li>
                     <li><a href="{{ route('calculator.index') }}" class="hover:text-white">Travel Calculator</a></li>
+                    <li><a href="{{ route('privacy') }}" class="hover:text-white">Privacy Policy</a></li>
+                    <li><a href="{{ route('terms') }}" class="hover:text-white">Terms &amp; Conditions</a></li>
                 </ul>
             </div>
             <div>

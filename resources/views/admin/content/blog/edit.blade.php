@@ -24,7 +24,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Content *</label>
-                            <textarea name="content" id="editor" rows="15" required class="mt-1 block w-full rounded-md border-gray-300">{{ old('content', $blog->content) }}</textarea>
+                            <textarea name="content" id="editor" rows="15" class="mt-1 block w-full rounded-md border-gray-300">{{ old('content', $blog->content) }}</textarea>
                         </div>
                     </div>
                 </div>

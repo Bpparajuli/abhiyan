@@ -79,7 +79,11 @@ class GuideProfile extends Model
     // Accessors
     public function getProfileImageUrlAttribute()
     {
-        return $this->profile_image ? asset('storage/' . $this->profile_image) : asset('images/guide-placeholder.jpg');
+        if ($this->profile_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->profile_image)) {
+            return asset('storage/' . $this->profile_image);
+        }
+
+        return asset('images/placeholder.jpg');
     }
 
     public function getFormattedDailyRateAttribute()

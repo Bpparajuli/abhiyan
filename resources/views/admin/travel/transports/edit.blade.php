@@ -5,7 +5,7 @@
         <h1 class="text-2xl font-bold text-gray-900">Edit Transport: {{ $transport->name }}</h1>
     </div>
 
-    <form method="POST" action="{{ route('admin.transports.update', $transport) }}">
+    <form method="POST" action="{{ route('admin.transports.update', $transport) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -120,10 +120,10 @@
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
                     @if($transport->featured_image)
-                        <img src="{{ Storage::url($transport->featured_image) }}" class="w-full h-32 object-cover rounded mb-3">
+                        <img src="{{ $transport->featured_image_url }}" class="w-full h-32 object-cover rounded mb-3">
                     @endif
                     <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Recommended size: 1200x800px</p>
+                    <p class="text-xs text-gray-500 mt-1">Leave empty to keep the current image. Recommended size: 1200x800px</p>
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

@@ -51,7 +51,11 @@ class Testimonial extends Model
 
     public function getCustomerPhotoUrlAttribute()
     {
-        return $this->customer_photo ? asset('storage/' . $this->customer_photo) : asset('images/testimonial-placeholder.jpg');
+        if ($this->customer_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->customer_photo)) {
+            return asset('storage/' . $this->customer_photo);
+        }
+
+        return asset('images/placeholder.jpg');
     }
 
     public function getRatingStarsAttribute()

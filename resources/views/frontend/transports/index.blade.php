@@ -37,6 +37,8 @@
             <div class="grid grid-cols-1 gap-6">
                 @foreach ($transports as $transport)
                     <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
+                        <img src="{{ $transport->featured_image_url }}" alt="{{ $transport->name }}"
+                            class="w-full h-48 object-cover" loading="lazy">
                         <div class="p-6">
                             <div class="flex justify-between items-start">
                                 <div>

@@ -82,43 +82,64 @@
     <div class="relative z-30 max-w-6xl mx-auto -mt-24 px-6">
         <div class="bg-white rounded-[2rem] p-6 shadow-2xl border border-gray-100">
             <div class="flex gap-2 border-b border-gray-200 pb-4 mb-6 overflow-x-auto no-scrollbar">
-                <button class="px-5 py-2 bg-[var(--primary)] text-white rounded-full text-sm font-medium whitespace-nowrap transition">Packages</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Hotels</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Transport</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Flights</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Gear Rental</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Guides</button>
-                <button class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Activities</button>
+                <a href="{{ route('packages.index') }}" class="px-5 py-2 bg-[var(--primary)] text-white rounded-full text-sm font-medium whitespace-nowrap transition">Packages</a>
+                <a href="{{ route('hotels.index') }}" class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Hotels</a>
+                <a href="{{ route('transports.index') }}" class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Transport</a>
+                <a href="{{ route('rentals.index') }}" class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Gear Rental</a>
+                <a href="{{ route('guides.index') }}" class="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-full text-sm font-medium whitespace-nowrap transition">Guides</a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+            <form method="GET" action="{{ route('packages.index') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                 <div>
                     <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Destination</label>
-                    <input type="text" placeholder="Everest, Pokhara..." class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                    <select name="destination" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                        <option value="">Any destination</option>
+                        @foreach ($homeDestinations as $destination)
+                            <option value="{{ $destination['slug'] }}" @selected(request('destination') === $destination['slug'])>
+                                {{ str_repeat('— ', $destination['depth']) }}{{ $destination['name'] }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Travel Dates</label>
-                    <input type="text" placeholder="Mar 10 - Mar 20" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Duration</label>
+                    <select name="duration" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                        <option value="">Any length</option>
+                        @foreach ([3 => 'Up to 3 days', 7 => 'Up to 7 days', 14 => 'Up to 14 days', 30 => 'Up to 30 days'] as $value => $label)
+                            <option value="{{ $value }}" @selected((string) request('duration') === (string) $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Guests</label>
-                    <select class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
-                        <option>2 Adults</option>
-                        <option>1 Adult</option>
-                        <option>Family (4)</option>
+                    <select name="travelers" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                        <option value="">Any group</option>
+                        @for ($i = 1; $i <= 8; $i++)
+                            <option value="{{ $i }}" @selected((string) request('travelers') === (string) $i)>{{ $i }} {{ $i === 1 ? 'Guest' : 'Guests' }}</option>
+                        @endfor
                     </select>
                 </div>
                 <div>
                     <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Travel Style</label>
-                    <select class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
-                        <option>Luxury</option>
-                        <option>Adventure</option>
-                        <option>Cultural</option>
-                    </select>
+                    @if ($homeCategories->isNotEmpty())
+                        <select name="category" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                            <option value="">Any style</option>
+                            @foreach ($homeCategories as $category)
+                                <option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <select name="difficulty" class="w-full mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:border-[var(--accent)] text-[var(--primary)]">
+                            <option value="">Any style</option>
+                            @foreach (['easy' => 'Easy', 'moderate' => 'Moderate', 'difficult' => 'Difficult', 'expert' => 'Expert'] as $value => $label)
+                                <option value="{{ $value }}" @selected(request('difficulty') === $value)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    @endif
                 </div>
-                <button class="bg-[var(--secondary)] text-white p-3 rounded-xl font-bold w-full hover:bg-[#204129] transition duration-300 ripple-btn flex items-center justify-center gap-2">
+                <button type="submit" class="bg-[var(--secondary)] text-white p-3 rounded-xl font-bold w-full hover:bg-[#204129] transition duration-300 ripple-btn flex items-center justify-center gap-2">
                     <i class="fas fa-search"></i> Find Your Adventure
                 </button>
-            </div>
+            </form>
         </div>
     </div>
 
@@ -1072,7 +1093,8 @@
                     <ul class="space-y-2">
                         <li><a href="#about" class="hover:text-[var(--accent)] transition">About Us</a></li>
                         <li><a href="#contact" class="hover:text-[var(--accent)] transition">Contact</a></li>
-                        <li><a href="#" class="hover:text-[var(--accent)] transition">Privacy</a></li>
+                        <li><a href="{{ route('privacy') }}" class="hover:text-[var(--accent)] transition">Privacy Policy</a></li>
+                        <li><a href="{{ route('terms') }}" class="hover:text-[var(--accent)] transition">Terms &amp; Conditions</a></li>
                         @guest
                             <li><a href="{{ route('login') }}" class="hover:text-[var(--accent)] transition">Login</a></li>
                             <li><a href="{{ route('register') }}" class="hover:text-[var(--accent)] transition">Register</a></li>
@@ -1102,33 +1124,34 @@
 
 @push('scripts')
 <script>
-    // Destinations Carousel Data & Logic
-    const destinations = [
-        { name: 'Everest', img: '{{ asset('storage/images/hero-everest.jpg') }}', desc: 'The Roof of the World' },
-        { name: 'Mustang', img: '{{ asset('storage/images/mustang-desert.jpg') }}', desc: 'Forbidden Kingdom' },
-        { name: 'Pokhara', img: '{{ asset('storage/images/pokhara-lake.jpg') }}', desc: 'Lakeside Tranquility' },
-        { name: 'Lumbini', img: '{{ asset('storage/images/pokhara-lake.jpg') }}', desc: 'Birthplace of Buddha' },
-        { name: 'Chitwan', img: '{{ asset('storage/images/wildlife-safari.jpg') }}', desc: 'Wildlife Safari' }
-    ];
-    
-    const carousel = document.getElementById('destCarousel');
-    destinations.forEach(dest => {
-        const card = document.createElement('div');
-        card.className = 'flex-shrink-0 w-[80vw] md:w-[600px] h-[400px] md:h-[500px] rounded-[2rem] overflow-hidden relative group cursor-pointer';
-        card.style.scrollSnapAlign = 'center';
-        card.innerHTML = `
-            <img src="${dest.img}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="${dest.name}">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            <div class="absolute bottom-10 left-10 text-white">
-                <p class="text-sm uppercase tracking-widest opacity-70 mb-2">Destination</p>
-                <h3 class="text-5xl mb-2">${dest.name}</h3>
-                <p class="text-lg opacity-80">${dest.desc}</p>
-            </div>
-        `;
-        carousel.appendChild(card);
-    });
+    // Destinations Carousel (database-driven)
+    const destinations = @json($carouselDestinations);
 
-    document.getElementById('destNext').addEventListener('click', () => carousel.scrollBy({ left: 632, behavior: 'smooth' }));
-    document.getElementById('destPrev').addEventListener('click', () => carousel.scrollBy({ left: -632, behavior: 'smooth' }));
+    const carousel = document.getElementById('destCarousel');
+    if (carousel) {
+        destinations.forEach(dest => {
+            const card = document.createElement('div');
+            card.className = 'flex-shrink-0 w-[80vw] md:w-[600px] h-[400px] md:h-[500px] rounded-[2rem] overflow-hidden relative group cursor-pointer';
+            card.style.scrollSnapAlign = 'center';
+            if (dest.url) {
+                card.addEventListener('click', () => window.location.href = dest.url);
+            }
+            card.innerHTML = `
+                <img src="${dest.img}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="${dest.name}">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-10 left-10 text-white">
+                    <p class="text-sm uppercase tracking-widest opacity-70 mb-2">Destination</p>
+                    <h3 class="text-5xl mb-2">${dest.name}</h3>
+                    <p class="text-lg opacity-80">${dest.desc}</p>
+                </div>
+            `;
+            carousel.appendChild(card);
+        });
+    }
+
+    const destNext = document.getElementById('destNext');
+    const destPrev = document.getElementById('destPrev');
+    if (destNext) destNext.addEventListener('click', () => carousel.scrollBy({ left: 632, behavior: 'smooth' }));
+    if (destPrev) destPrev.addEventListener('click', () => carousel.scrollBy({ left: -632, behavior: 'smooth' }));
 </script>
 @endpush

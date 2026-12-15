@@ -52,6 +52,14 @@ class PackageController extends Controller
             $query->where('duration_days', '<=', $request->duration);
         }
 
+        if ($request->filled('travelers')) {
+            $travelers = (int) $request->input('travelers');
+            $query->where(function ($q) use ($travelers) {
+                $q->whereNull('max_group_size')
+                    ->orWhere('max_group_size', '>=', $travelers);
+            });
+        }
+
         if ($request->filled('difficulty')) {
             $query->where('difficulty_level', $request->difficulty);
         }

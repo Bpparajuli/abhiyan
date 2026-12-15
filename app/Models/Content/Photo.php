@@ -40,7 +40,11 @@ class Photo extends Model
 
     public function getImageUrlAttribute()
     {
-        return $this->image_path ? asset('storage/' . $this->image_path) : null;
+        if ($this->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->image_path)) {
+            return asset('storage/' . $this->image_path);
+        }
+
+        return asset('images/placeholder.jpg');
     }
 
     public function getThumbnailUrlAttribute()

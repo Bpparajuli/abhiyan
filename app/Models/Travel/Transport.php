@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Transport extends Model
 {
@@ -67,7 +68,20 @@ class Transport extends Model
 
     public function getFeaturedImageUrlAttribute()
     {
-        return $this->featured_image ? asset('storage/' . $this->featured_image) : asset('images/transport-placeholder.jpg');
+        if ($this->featured_image && Storage::disk('public')->exists($this->featured_image)) {
+            return asset('storage/' . $this->featured_image);
+        }
+
+        return asset('images/placeholder.jpg');
+    }
+
+    public function getGalleryImageUrlsAttribute(): array
+    {
+        return collect($this->images ?? [])
+            ->filter(fn ($image) => $image && Storage::disk('public')->exists($image))
+            ->map(fn ($image) => asset('storage/' . $image))
+            ->values()
+            ->all();
     }
 
     public function scopeActive($query)

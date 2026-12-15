@@ -3,9 +3,11 @@
 namespace App\Models\Content;
 
 use App\Models\User;
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BlogPost extends Model
@@ -58,7 +60,16 @@ class BlogPost extends Model
 
     public function getFeaturedImageUrlAttribute()
     {
-        return $this->featured_image ? asset('storage/' . $this->featured_image) : asset('images/blog-placeholder.jpg');
+        if ($this->featured_image && Storage::disk('public')->exists($this->featured_image)) {
+            return asset('storage/' . $this->featured_image);
+        }
+
+        return asset('images/placeholder.jpg');
+    }
+
+    public function getRenderedContentAttribute(): string
+    {
+        return HtmlSanitizer::clean($this->content);
     }
 
     public function getStatusBadgeAttribute()

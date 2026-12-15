@@ -3,6 +3,24 @@
 @section('title', $page->meta_title ?? $page->title)
 @section('meta_description', $page->meta_description ?? '')
 
+@push('styles')
+    <style>
+        .page-content { color: #374151; line-height: 1.8; font-size: 1.05rem; }
+        .page-content p { margin: 0 0 1.1rem; }
+        .page-content h1, .page-content h2, .page-content h3, .page-content h4 { color: #111827; font-weight: 700; line-height: 1.3; margin: 1.8rem 0 0.9rem; }
+        .page-content h1 { font-size: 2rem; }
+        .page-content h2 { font-size: 1.5rem; }
+        .page-content h3 { font-size: 1.25rem; }
+        .page-content ul, .page-content ol { margin: 0 0 1.1rem 1.5rem; padding: 0; }
+        .page-content ul { list-style: disc; }
+        .page-content ol { list-style: decimal; }
+        .page-content li { margin: 0.35rem 0; }
+        .page-content a { color: #4f46e5; text-decoration: underline; }
+        .page-content blockquote { border-left: 4px solid #c7d2fe; background: #f5f3ff; margin: 1.2rem 0; padding: 0.8rem 1.2rem; color: #3730a3; font-style: italic; }
+        .page-content img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+    </style>
+@endpush
+
 @if ($page->custom_css)
     @section('styles')
         <style>
@@ -36,8 +54,8 @@
                         @if (!empty($section['title']))
                             <h2 class="text-3xl font-bold text-gray-900 mb-6">{{ $section['title'] }}</h2>
                         @endif
-                        <div class="prose max-w-none">
-                            {!! nl2br(e($section['content'] ?? '')) !!}
+                        <div class="page-content max-w-none">
+                            {!! \App\Support\HtmlSanitizer::clean($section['content'] ?? '') !!}
                         </div>
                     </div>
                 @break

@@ -56,6 +56,7 @@ use App\Http\Controllers\Frontend\BlogController;
 use App\Http\Controllers\Frontend\FaqController;
 use App\Http\Controllers\Frontend\PhotoController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\Frontend\LegalController;
 
 use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\TravelCalculatorController;
@@ -219,6 +220,18 @@ Route::post('/photos/{id}/inquiry', [PhotoController::class, 'inquiry'])
 
 Route::get('/page/{slug}', [PageController::class, 'show'])
     ->name('page.show');
+
+/*
+|--------------------------------------------------------------------------
+| LEGAL PAGES (CMS-backed with editable defaults)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/privacy-policy', [LegalController::class, 'privacy'])
+    ->name('privacy');
+
+Route::get('/terms-conditions', [LegalController::class, 'terms'])
+    ->name('terms');
 
 /*
 |--------------------------------------------------------------------------

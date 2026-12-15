@@ -83,7 +83,11 @@ class Rental extends Model
 
     public function getFeaturedImageUrlAttribute()
     {
-        return $this->featured_image ? asset('storage/' . $this->featured_image) : asset('images/rental-placeholder.jpg');
+        if ($this->featured_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->featured_image)) {
+            return asset('storage/' . $this->featured_image);
+        }
+
+        return asset('images/placeholder.jpg');
     }
 
     public function scopeFeatured($query)

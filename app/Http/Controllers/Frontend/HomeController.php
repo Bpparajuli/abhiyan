@@ -8,10 +8,12 @@ use App\Models\Travel\Hotel;
 use App\Models\Travel\Transport;
 use App\Models\Travel\Rental;
 use App\Models\Travel\GuideProfile;
+use App\Models\Travel\Destination;
 use App\Models\Content\Testimonial;
 use App\Models\Content\BlogPost;
 use App\Models\Content\Photo;
 use App\Services\MenuService;
+use Illuminate\Support\Str;
 
 class HomeController extends Controller
 {
@@ -43,6 +45,40 @@ class HomeController extends Controller
         // Load header menu
         $headerMenu = $this->menuService->getMenu('header');
 
+        // Dynamic homepage filters and carousel (database-driven).
+        $homeDestinations = Destination::treeOptions();
+        $homeCategories = Package::active()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        $carouselDestinations = Destination::active()
+            ->orderBy('display_order')
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->map(fn ($destination) => [
+                'name' => $destination->name,
+                'img' => $destination->featured_image_url,
+                'desc' => $destination->short_description
+                    ? Str::limit($destination->short_description, 60)
+                    : ucfirst($destination->type ?? 'Destination'),
+                'url' => route('destinations.show', $destination->slug),
+            ])
+            ->values()
+            ->all();
+
+        if (empty($carouselDestinations)) {
+            $carouselDestinations = collect($packages)->take(5)->map(fn ($package) => [
+                'name' => $package->name,
+                'img' => $package->featured_image_url,
+                'desc' => Str::limit($package->short_description, 60),
+                'url' => route('packages.show', $package->slug),
+            ])->values()->all();
+        }
+
         return view('frontend.home.index', compact(
             'featuredPackages',
             'packages',
@@ -59,7 +95,10 @@ class HomeController extends Controller
             'outboundDestinations',
             'counterTravelers',
             'counterDestinations',
-            'headerMenu'
+            'headerMenu',
+            'homeDestinations',
+            'homeCategories',
+            'carouselDestinations'
         ));
     }
 }

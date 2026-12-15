@@ -4,6 +4,16 @@
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4">
             <div class="bg-white rounded-lg shadow overflow-hidden">
+                <img src="{{ $transport->featured_image_url }}" alt="{{ $transport->name }}"
+                    class="w-full h-72 object-cover">
+                @if (count($transport->gallery_image_urls))
+                    <div class="grid grid-cols-3 md:grid-cols-5 gap-2 p-3 bg-gray-50">
+                        @foreach ($transport->gallery_image_urls as $image)
+                            <img src="{{ $image }}" alt="{{ $transport->name }}"
+                                class="w-full h-20 object-cover rounded" loading="lazy">
+                        @endforeach
+                    </div>
+                @endif
                 <div class="p-6">
                     <div class="mb-4">
                         <span

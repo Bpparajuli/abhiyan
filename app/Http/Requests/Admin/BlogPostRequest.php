@@ -11,6 +11,15 @@ class BlogPostRequest extends FormRequest
         return auth()->user()->isAdmin() || auth()->user()->isEditor();
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->tags)) {
+            $this->merge([
+                'tags' => array_values(array_filter(array_map('trim', explode(',', $this->tags)))),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         $rules = [
