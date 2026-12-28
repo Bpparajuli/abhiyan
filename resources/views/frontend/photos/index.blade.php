@@ -6,7 +6,7 @@
 @section('content')
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4">
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">Photo Gallery</h1>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ content('photos.title') }}</h1>
             <p class="text-gray-600 mb-8">Beautiful moments captured from our travels</p>
 
             <!-- Category Filter -->

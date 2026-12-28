@@ -12,7 +12,9 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             TravelSeeder::class,
             ContentSeeder::class,
+            LegalPagesSeeder::class,
             AccountSeeder::class,
+            ChartOfAccountSeeder::class,
         ]);
     }
 }

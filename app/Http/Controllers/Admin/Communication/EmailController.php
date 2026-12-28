@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Communication\Email;
 use App\Services\EmailService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class EmailController extends Controller
 {
-    protected $emailService;
+    protected EmailService $emailService;
 
     public function __construct(EmailService $emailService)
     {
@@ -19,7 +20,7 @@ class EmailController extends Controller
 
     public function inbox()
     {
-        $emails = Email::inbox()->orderBy('created_at', 'desc')->paginate(20);
+        $emails = Email::inbox()->orderByDesc('created_at')->paginate(20);
         $unreadCount = Email::unread()->count();
 
         return view('admin.communication.emails.inbox', compact('emails', 'unreadCount'));
@@ -27,7 +28,7 @@ class EmailController extends Controller
 
     public function sent()
     {
-        $emails = Email::sent()->orderBy('created_at', 'desc')->paginate(20);
+        $emails = Email::sent()->orderByDesc('created_at')->paginate(20);
 
         return view('admin.communication.emails.sent', compact('emails'));
     }
@@ -43,19 +44,20 @@ class EmailController extends Controller
             'to_email' => 'required|email',
             'subject' => 'required|string|max:255',
             'body' => 'required|string',
-            'cc' => 'nullable|string',
-            'bcc' => 'nullable|string',
+            'cc' => 'nullable|string|max:1000',
+            'bcc' => 'nullable|string|max:1000',
         ]);
 
-        $data = [
+        $cc = $this->parseAndValidateEmails($validated['cc'] ?? null, 'cc');
+        $bcc = $this->parseAndValidateEmails($validated['bcc'] ?? null, 'bcc');
+
+        $this->emailService->sendEmail([
             'subject' => $validated['subject'],
             'body' => $validated['body'],
             'to_email' => $validated['to_email'],
-            'cc' => $request->cc ? explode(',', $request->cc) : [],
-            'bcc' => $request->bcc ? explode(',', $request->bcc) : [],
-        ];
-
-        $this->emailService->sendEmail($data);
+            'cc' => $cc,
+            'bcc' => $bcc,
+        ]);
 
         return redirect()->route('admin.emails.sent')
             ->with('success', 'Email sent successfully.');
@@ -95,5 +97,26 @@ class EmailController extends Controller
 
         return redirect()->route('admin.emails.inbox')
             ->with('success', 'Email moved to trash.');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function parseAndValidateEmails(?string $raw, string $field): array
+    {
+        if ($raw === null || trim($raw) === '') {
+            return [];
+        }
+
+        $emails = array_values(array_filter(array_map('trim', explode(',', $raw))));
+        foreach ($emails as $address) {
+            if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
+                throw ValidationException::withMessages([
+                    $field => "Invalid email address in {$field}: {$address}",
+                ]);
+            }
+        }
+
+        return $emails;
     }
 }

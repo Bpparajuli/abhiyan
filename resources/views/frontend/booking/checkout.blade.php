@@ -123,40 +123,52 @@
     </div>
 
     <script>
-        // Calculate price dynamically based on dates and travelers
+        // Mirror server-side BookingService::calculateTotal() rules.
         const items = @json($items);
-        const baseItemsTotal = {{ collect($items)->sum('price') }};
+        const taxRate = {{ json_encode((float) ($taxRate ?? config('finance.tax_rate', 0.13))) }};
 
         function calculatePrice() {
             const startDate = document.querySelector('input[name="travel_start_date"]').value;
             const endDate = document.querySelector('input[name="travel_end_date"]').value;
-            const travelers = parseInt(document.querySelector('input[name="number_of_travelers"]').value) || 1;
+            const travelers = Math.max(1, parseInt(document.querySelector('input[name="number_of_travelers"]').value) || 1);
 
             if (!startDate || !endDate) {
-                document.getElementById('subtotal').innerText = '$0';
-                document.getElementById('tax').innerText = '$0';
-                document.getElementById('total').innerText = '$0';
+                document.getElementById('subtotal').innerText = '$0.00';
+                document.getElementById('tax').innerText = '$0.00';
+                document.getElementById('total').innerText = '$0.00';
                 return;
             }
 
             const start = new Date(startDate);
             const end = new Date(endDate);
-            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            const nights = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
 
-            // For now, simple calculation: base price * days * travelers
-            const subtotal = baseItemsTotal * (days > 0 ? days : 1) * travelers;
-            const tax = subtotal * 0.13;
+            let subtotal = 0;
+            items.forEach(item => {
+                const price = parseFloat(item.price) || 0;
+                switch (item.type) {
+                    case 'package':
+                        subtotal += price;
+                        break;
+                    case 'hotel':
+                    case 'rental':
+                    case 'guide':
+                        subtotal += price * nights;
+                        break;
+                    case 'transport':
+                        subtotal += price * travelers;
+                        break;
+                    default:
+                        subtotal += price;
+                }
+            });
+
+            const tax = subtotal * taxRate;
             const total = subtotal + tax;
 
-            document.getElementById('subtotal').innerText = '$' + subtotal.toLocaleString(undefined, {
-                minimumFractionDigits: 2
-            });
-            document.getElementById('tax').innerText = '$' + tax.toLocaleString(undefined, {
-                minimumFractionDigits: 2
-            });
-            document.getElementById('total').innerText = '$' + total.toLocaleString(undefined, {
-                minimumFractionDigits: 2
-            });
+            document.getElementById('subtotal').innerText = '$' + subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('tax').innerText = '$' + tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('total').innerText = '$' + total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
         document.querySelector('input[name="travel_start_date"]').addEventListener('change', calculatePrice);

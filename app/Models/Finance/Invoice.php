@@ -2,7 +2,9 @@
 
 namespace App\Models\Finance;
 
+use App\Enums\InvoiceStatus;
 use App\Models\Booking\Booking;
+use App\Models\Crm\Customer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,17 +18,19 @@ class Invoice extends Model
     protected $fillable = [
         'invoice_number',
         'booking_id',
+        'customer_id',
         'customer_name',
         'customer_email',
         'issue_date',
         'due_date',
+        'currency',
         'items',
         'subtotal',
         'tax',
         'total_amount',
         'status',
         'notes',
-        'created_by'
+        'created_by',
     ];
 
     protected $casts = [
@@ -42,29 +46,26 @@ class Invoice extends Model
     {
         parent::boot();
 
-        static::creating(function ($invoice) {
-            $invoice->invoice_number = self::generateInvoiceNumber();
+        static::creating(function (Invoice $invoice) {
+            if (empty($invoice->invoice_number)) {
+                $invoice->invoice_number = self::generateInvoiceNumber();
+            }
+            if (empty($invoice->currency)) {
+                $invoice->currency = config('finance.base_currency', 'USD');
+            }
         });
     }
 
     public static function generateInvoiceNumber(): string
     {
-        $prefix = 'INV';
-        $year = date('Y');
-        $month = date('m');
-        $lastInvoice = self::whereYear('created_at', $year)
-            ->whereMonth('created_at', $month)
-            ->orderBy('id', 'desc')
-            ->first();
+        $prefix = 'INV' . date('Ym');
+        $lastInvoice = static::where('invoice_number', 'like', $prefix . '%')
+            ->orderByDesc('id')
+            ->value('invoice_number');
 
-        if ($lastInvoice) {
-            $lastNumber = intval(substr($lastInvoice->invoice_number, -4));
-            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $newNumber = '0001';
-        }
+        $next = $lastInvoice ? ((int) substr($lastInvoice, -4)) + 1 : 1;
 
-        return "{$prefix}{$year}{$month}{$newNumber}";
+        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     public function booking()
@@ -72,30 +73,37 @@ class Invoice extends Model
         return $this->belongsTo(Booking::class);
     }
 
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function getStatusBadgeAttribute()
+    public function getStatusBadgeAttribute(): string
     {
-        return match ($this->status) {
-            'draft' => 'bg-gray-100 text-gray-800',
-            'sent' => 'bg-blue-100 text-blue-800',
-            'paid' => 'bg-green-100 text-green-800',
-            'overdue' => 'bg-red-100 text-red-800',
-            'cancelled' => 'bg-yellow-100 text-yellow-800',
-            default => 'bg-gray-100 text-gray-800',
-        };
+        return (InvoiceStatus::tryFrom($this->status) ?? InvoiceStatus::Draft)->badgeClass();
     }
 
     public function scopeDraft($query)
     {
-        return $query->where('status', 'draft');
+        return $query->where('status', InvoiceStatus::Draft->value);
     }
 
     public function scopeUnpaid($query)
     {
-        return $query->whereIn('status', ['draft', 'sent', 'overdue']);
+        return $query->whereIn('status', [
+            InvoiceStatus::Draft->value,
+            InvoiceStatus::Sent->value,
+            InvoiceStatus::Overdue->value,
+        ]);
     }
 }

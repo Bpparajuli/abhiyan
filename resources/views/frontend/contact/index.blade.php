@@ -8,9 +8,8 @@
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-6xl">
             <div class="text-center mb-12">
-                <h1 class="text-3xl font-bold text-gray-900">Contact Us</h1>
-                <p class="text-gray-600 mt-2">We'd love to hear from you. Send us a message and we'll respond as soon as
-                    possible.</p>
+                <h1 class="text-3xl font-bold text-gray-900">{{ content('contact.title') }}</h1>
+                <p class="text-gray-600 mt-2">{{ content('contact.subtitle') }}</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -27,8 +26,8 @@
                             </div>
                             <div>
                                 <h3 class="font-semibold">Email Us</h3>
-                                <p class="text-gray-600">info@abhiyan.com</p>
-                                <p class="text-gray-600">support@abhiyan.com</p>
+                                <p class="text-gray-600">{{ content('contact.email') }}</p>
+                                <p class="text-gray-600">{{ content('contact.email2') }}</p>
                             </div>
                         </div>
                     </div>
@@ -44,8 +43,8 @@
                             </div>
                             <div>
                                 <h3 class="font-semibold">Call Us</h3>
-                                <p class="text-gray-600">+977 1 1234567</p>
-                                <p class="text-gray-600">+977 9841234567</p>
+                                <p class="text-gray-600">{{ content('contact.phone') }}</p>
+                                <p class="text-gray-600">{{ content('contact.phone2') }}</p>
                             </div>
                         </div>
                     </div>

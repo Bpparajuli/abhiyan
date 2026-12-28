@@ -15,10 +15,16 @@ class AccountController extends Controller
 
     public function index()
     {
-        $accounts = Account::with('transactions')->get();
-        $totalBalance = $accounts->sum('balance');
+        $accounts = Account::withCount('transactions')->orderBy('currency')->orderBy('name')->get();
+        $balancesByCurrency = $accounts
+            ->groupBy(fn (Account $account) => $account->currency ?: 'USD')
+            ->map(fn ($group) => round((float) $group->sum('balance'), 2));
 
-        return view('admin.finance.accounts.index', compact('accounts', 'totalBalance'));
+        $totalBalance = (float) ($balancesByCurrency->get(config('finance.base_currency', 'USD'))
+            ?? $balancesByCurrency->first()
+            ?? 0);
+
+        return view('admin.finance.accounts.index', compact('accounts', 'totalBalance', 'balancesByCurrency'));
     }
 
     public function create()
@@ -32,9 +38,14 @@ class AccountController extends Controller
             'name' => 'required|string|max:255',
             'account_number' => 'nullable|string|max:100',
             'bank_name' => 'nullable|string|max:255',
-            'currency' => 'required|string|max:3|default:USD',
-            'is_active' => 'boolean',
+            'balance' => 'nullable|numeric',
+            'currency' => 'nullable|string|size:3',
+            'is_active' => 'nullable|boolean',
         ]);
+
+        $validated['currency'] = strtoupper($validated['currency'] ?? config('finance.base_currency', 'USD'));
+        $validated['balance'] = (float) ($validated['balance'] ?? 0);
+        $validated['is_active'] = $request->boolean('is_active', true);
 
         Account::create($validated);
 
@@ -53,9 +64,12 @@ class AccountController extends Controller
             'name' => 'required|string|max:255',
             'account_number' => 'nullable|string|max:100',
             'bank_name' => 'nullable|string|max:255',
-            'currency' => 'required|string|max:3',
-            'is_active' => 'boolean',
+            'currency' => 'required|string|size:3',
+            'is_active' => 'nullable|boolean',
         ]);
+
+        $validated['currency'] = strtoupper($validated['currency']);
+        $validated['is_active'] = $request->boolean('is_active');
 
         $account->update($validated);
 
@@ -65,7 +79,7 @@ class AccountController extends Controller
 
     public function destroy(Account $account)
     {
-        if ($account->transactions()->count() > 0) {
+        if ($account->transactions()->exists()) {
             return redirect()->back()->with('error', 'Cannot delete account with transactions.');
         }
 

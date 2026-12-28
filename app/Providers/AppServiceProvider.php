@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        require_once app_path('Support/helpers.php');
         Booking::observe(BookingObserver::class);
     }
 }

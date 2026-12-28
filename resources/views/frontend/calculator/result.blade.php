@@ -64,12 +64,30 @@
                         </ul>
                     </div>
 
-                    <div class="mt-6 flex justify-between">
-                        <a href="{{ route('calculator.index') }}" class="text-indigo-600 hover:text-indigo-800">←
-                            Recalculate</a>
-                        <a href="{{ route('contact.index') }}"
-                            class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Request Custom
-                            Quote</a>
+                    <div class="mt-6 border-t pt-6">
+                        <h3 class="text-lg font-semibold mb-3">Save Estimate &amp; Request a Custom Quote</h3>
+                        <form method="POST" action="{{ route('calculator.request-quote') }}" class="space-y-4">
+                            @csrf
+                            <input type="hidden" name="destination" value="{{ $destination }}">
+                            <input type="hidden" name="duration" value="{{ $duration }}">
+                            <input type="hidden" name="travelers" value="{{ $travelers }}">
+                            <input type="hidden" name="estimated_total" value="{{ $total }}">
+                            <input type="hidden" name="hotel_type" value="{{ $hotelType }}">
+                            <input type="hidden" name="transport_type" value="{{ $transportType }}">
+                            <input type="hidden" name="include_guide" value="{{ $includeGuide ? 1 : 0 }}">
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <input type="text" name="name" placeholder="Your Full Name *" required class="rounded-md border-gray-300 text-sm">
+                                <input type="email" name="email" placeholder="Email Address *" required class="rounded-md border-gray-300 text-sm">
+                                <input type="tel" name="phone" placeholder="Phone / WhatsApp" class="rounded-md border-gray-300 text-sm">
+                            </div>
+                            <textarea name="notes" rows="2" placeholder="Preferred dates or special requests..." class="w-full rounded-md border-gray-300 text-sm"></textarea>
+
+                            <div class="flex justify-between items-center">
+                                <a href="{{ route('calculator.index') }}" class="text-indigo-600 hover:text-indigo-800 text-sm">← Recalculate</a>
+                                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">Request Custom Quote</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>

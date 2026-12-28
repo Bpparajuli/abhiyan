@@ -3,36 +3,50 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class EditorAccessMiddleware
 {
-    public function handle(Request $request, Closure $next, $module)
+    public function handle(Request $request, Closure $next, string $module): Response
     {
-        $user = auth()->user();
+        $user = $request->user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
         if ($user->isAdmin()) {
             return $next($request);
-        }
-
-        $modelId = $request->route($module);
-        if ($modelId) {
-            $modelClass = $this->getModelClass($module);
-            $model = $modelClass::find($modelId);
-
-            if ($model && !$user->canEditModel($model, $module)) {
-                abort(403, 'You do not have permission to edit this item.');
-            }
         }
 
         if (!$user->hasModuleAccess($module)) {
             abort(403, 'You do not have access to this module.');
         }
 
+        $routeParam = $this->resolveRouteParam($request, $module);
+        if ($routeParam !== null) {
+            $model = $routeParam instanceof Model
+                ? $routeParam
+                : (($modelClass = $this->getModelClass($module)) ? $modelClass::find($routeParam) : null);
+
+            if ($model && !$user->canEditModel($model, $module)) {
+                abort(403, 'You do not have permission to edit this item.');
+            }
+        }
+
         return $next($request);
     }
 
-    private function getModelClass($module)
+    private function resolveRouteParam(Request $request, string $module): mixed
+    {
+        $singular = rtrim($module, 's');
+
+        return $request->route($module) ?? $request->route($singular);
+    }
+
+    private function getModelClass(string $module): ?string
     {
         $models = [
             'packages' => \App\Models\Travel\Package::class,

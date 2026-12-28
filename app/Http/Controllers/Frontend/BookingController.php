@@ -4,29 +4,29 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\BookingStoreRequest;
+use App\Mail\BookingConfirmationMail;
 use App\Models\Booking\Booking;
 use App\Models\Travel\GuideProfile;
-use App\Models\Travel\Package;
 use App\Models\Travel\Hotel;
-use App\Models\Travel\Transport;
+use App\Models\Travel\Package;
 use App\Models\Travel\Rental;
+use App\Models\Travel\Transport;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\URL;
 
 class BookingController extends Controller
 {
-    protected $bookingService;
+    protected BookingService $bookingService;
 
     public function __construct(BookingService $bookingService)
     {
         $this->bookingService = $bookingService;
     }
 
-    /**
-     * Show booking form for a specific item
-     */
-    public function create(Request $request, $type, $id)
+    public function create(Request $request, string $type, int $id)
     {
         $item = $this->getItemByType($type, $id);
 
@@ -34,21 +34,23 @@ class BookingController extends Controller
             abort(404);
         }
 
-        // Initialize cart in session
         $cart = Session::get('booking_cart', []);
-        $cart[] = [
-            'type' => $type,
-            'id' => $id,
-            'name' => $item->name,
-        ];
-        Session::put('booking_cart', $cart);
+        $exists = collect($cart)->contains(
+            fn ($entry) => $entry['type'] === $type && (int) $entry['id'] === $id
+        );
+
+        if (!$exists) {
+            $cart[] = [
+                'type' => $type,
+                'id' => $id,
+                'name' => $item->name,
+            ];
+            Session::put('booking_cart', $cart);
+        }
 
         return view('frontend.booking.form', compact('item', 'type'));
     }
 
-    /**
-     * Show booking form with current cart
-     */
     public function showForm()
     {
         $cart = Session::get('booking_cart', []);
@@ -57,26 +59,24 @@ class BookingController extends Controller
             return redirect()->route('home')->with('error', 'Your cart is empty.');
         }
 
-        // Load items details
         $items = [];
         foreach ($cart as $cartItem) {
-            $item = $this->getItemByType($cartItem['type'], $cartItem['id']);
+            $item = $this->getItemByType($cartItem['type'], (int) $cartItem['id']);
             if ($item) {
                 $items[] = [
                     'type' => $cartItem['type'],
-                    'id' => $cartItem['id'],
+                    'id' => (int) $cartItem['id'],
                     'name' => $item->name,
                     'price' => $this->getItemPrice($cartItem['type'], $item),
                 ];
             }
         }
 
-        return view('frontend.booking.checkout', compact('items'));
+        $taxRate = (float) config('finance.tax_rate', 0.13);
+
+        return view('frontend.booking.checkout', compact('items', 'taxRate'));
     }
 
-    /**
-     * Process booking
-     */
     public function store(BookingStoreRequest $request)
     {
         $cart = Session::get('booking_cart', []);
@@ -85,109 +85,101 @@ class BookingController extends Controller
             return redirect()->route('home')->with('error', 'Your cart is empty.');
         }
 
-        // Calculate total
         $calculation = $this->bookingService->calculateTotal(
             $cart,
-            $request->number_of_travelers,
+            (int) $request->number_of_travelers,
             new \DateTime($request->travel_start_date),
             new \DateTime($request->travel_end_date)
         );
 
-        // Create booking
         $booking = $this->bookingService->createBooking($cart, $request->validated(), $calculation);
 
-        // Clear cart
         Session::forget('booking_cart');
 
-        // Send confirmation email (basic for now)
-        // Mail::to($booking->customer_email)->send(new BookingConfirmation($booking));
+        try {
+            Mail::to($booking->customer_email)->send(new BookingConfirmationMail($booking));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
-        return redirect()->route('booking.confirmation', $booking)
+        return redirect(URL::signedRoute('booking.confirmation', ['booking' => $booking->id]))
             ->with('success', 'Booking created successfully!');
     }
 
-    /**
-     * Show booking confirmation
-     */
-    public function confirmation(Booking $booking)
+    public function confirmation(Request $request, Booking $booking)
     {
+        // Prevent sequential IDOR snooping on customer PII.
+        $isOwner = auth()->check() && (auth()->user()->isAdmin() || auth()->id() === $booking->created_by);
+        if (!$isOwner && !$request->hasValidSignature()) {
+            abort(403, 'Invalid or expired booking confirmation link. Please use Booking Status lookup.');
+        }
+
         $summary = $this->bookingService->getBookingSummary($booking);
+
         return view('frontend.booking.confirmation', compact('booking', 'summary'));
     }
 
-    /**
-     * Check booking status by number
-     */
     public function status()
     {
         return view('frontend.booking.status');
     }
 
-    /**
-     * Lookup booking by number
-     */
     public function lookup(Request $request)
     {
         $request->validate([
-            'booking_number' => 'required|string',
+            'booking_number' => 'required|string|max:50',
+            'customer_email' => 'required|email|max:255',
         ]);
 
-        $booking = Booking::where('booking_number', $request->booking_number)->first();
+        $booking = Booking::where('booking_number', trim($request->booking_number))
+            ->whereRaw('LOWER(customer_email) = ?', [strtolower(trim($request->customer_email))])
+            ->first();
 
         if (!$booking) {
-            return back()->with('error', 'Booking not found.');
+            return back()->with('error', 'No booking matched that booking number and email address.')->withInput();
         }
 
         $summary = $this->bookingService->getBookingSummary($booking);
+
         return view('frontend.booking.status', compact('booking', 'summary'));
     }
 
-    /**
-     * Add item to cart
-     */
     public function addToCart(Request $request)
     {
         $request->validate([
-            'type' => 'required|in:package,hotel,transport,rental',
+            'type' => 'required|in:package,hotel,transport,rental,guide',
             'id' => 'required|integer',
         ]);
 
         $cart = Session::get('booking_cart', []);
 
-        // Check if item already in cart
-        $exists = false;
         foreach ($cart as $item) {
-            if ($item['type'] == $request->type && $item['id'] == $request->id) {
-                $exists = true;
-                break;
+            if ($item['type'] === $request->type && (int) $item['id'] === (int) $request->id) {
+                return response()->json(['success' => false, 'message' => 'Item already in cart']);
             }
         }
 
-        if (!$exists) {
-            $item = $this->getItemByType($request->type, $request->id);
-            if ($item) {
-                $cart[] = [
-                    'type' => $request->type,
-                    'id' => $request->id,
-                    'name' => $item->name,
-                ];
-                Session::put('booking_cart', $cart);
-                return response()->json(['success' => true, 'message' => 'Item added to cart']);
-            }
+        $item = $this->getItemByType($request->type, (int) $request->id);
+        if ($item) {
+            $cart[] = [
+                'type' => $request->type,
+                'id' => (int) $request->id,
+                'name' => $item->name,
+            ];
+            Session::put('booking_cart', $cart);
+
+            return response()->json(['success' => true, 'message' => 'Item added to cart']);
         }
 
-        return response()->json(['success' => false, 'message' => 'Item already in cart or not found']);
+        return response()->json(['success' => false, 'message' => 'Item not found'], 404);
     }
 
-    /**
-     * Remove item from cart
-     */
     public function removeFromCart(Request $request)
     {
         $cart = Session::get('booking_cart', []);
 
         foreach ($cart as $key => $item) {
-            if ($item['type'] == $request->type && $item['id'] == $request->id) {
+            if ($item['type'] === $request->type && (int) $item['id'] === (int) $request->id) {
                 unset($cart[$key]);
                 break;
             }
@@ -198,52 +190,34 @@ class BookingController extends Controller
         return redirect()->route('booking.checkout')->with('success', 'Item removed from cart');
     }
 
-    /**
-     * Clear entire cart
-     */
     public function clearCart()
     {
         Session::forget('booking_cart');
+
         return redirect()->route('booking.checkout')->with('success', 'Cart cleared');
     }
 
-    /**
-     * Get item by type and ID
-     */ // In the getItemByType method, add 'guide' case:
-    private function getItemByType($type, $id)
+    private function getItemByType(string $type, int $id)
     {
-        switch ($type) {
-            case 'package':
-                return Package::find($id);
-            case 'hotel':
-                return Hotel::find($id);
-            case 'transport':
-                return Transport::find($id);
-            case 'rental':
-                return Rental::find($id);
-            case 'guide':  // ← ADD THIS
-                return GuideProfile::find($id);
-            default:
-                return null;
-        }
+        return match ($type) {
+            'package' => Package::find($id),
+            'hotel' => Hotel::find($id),
+            'transport' => Transport::find($id),
+            'rental' => Rental::find($id),
+            'guide' => GuideProfile::find($id),
+            default => null,
+        };
     }
 
-    // In the getItemPrice method, add 'guide' case:
-    private function getItemPrice($type, $item)
+    private function getItemPrice(string $type, $item): float
     {
-        switch ($type) {
-            case 'package':
-                return $item->discount_price ?? $item->price;
-            case 'hotel':
-                return $item->base_price_per_night;
-            case 'transport':
-                return $item->price_per_person;
-            case 'rental':
-                return $item->price_per_day;
-            case 'guide':  // ← ADD THIS
-                return $item->daily_rate;
-            default:
-                return 0;
-        }
+        return match ($type) {
+            'package' => (float) ($item->final_price ?? $item->price ?? 0),
+            'hotel' => (float) ($item->base_price_per_night ?? 0),
+            'transport' => (float) ($item->price_per_person ?? 0),
+            'rental' => (float) ($item->price_per_day ?? 0),
+            'guide' => (float) ($item->daily_rate ?? 0),
+            default => 0.0,
+        };
     }
 }

@@ -15,7 +15,16 @@ class AdminMiddleware
 
         $user = auth()->user();
 
-        if (!$user || !$user->isAdmin()) {
+        if (!$user || !$user->isActive()) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Your account is not active.']);
+        }
+
+        if (!$user->isAdmin()) {
             abort(403, 'Admin access required.');
         }
 

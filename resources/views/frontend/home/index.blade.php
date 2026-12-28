@@ -5,17 +5,27 @@
     <nav class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[1500px]">
         <div class="glass-light rounded-full px-8 py-4 flex items-center justify-between shadow-xl">
             <a href="{{ route('home') }}" class="flex items-center gap-2 text-[var(--primary)] font-bold text-xl tracking-tight">
-                <span class="w-8 h-8 bg-[var(--primary)] rounded-full flex items-center justify-center text-white text-xs">A</span>
-                Abhiyan
+                @if (trim((string) content('site.logo', '')) !== '')
+                    <img src="{{ media_url(content('site.logo')) }}" alt="{{ content('site.name') }}" class="h-8 w-auto object-contain">
+                @else
+                    <span class="w-8 h-8 bg-[var(--primary)] rounded-full flex items-center justify-center text-white text-xs">{{ strtoupper(substr(content('site.name', 'A'), 0, 1)) }}</span>
+                    {{ content('site.name') }}
+                @endif
             </a>
             <ul class="hidden xl:flex items-center gap-6 text-sm font-medium text-gray-700">
-                <li><a href="{{ route('packages.index') }}" class="{{ request()->routeIs('packages.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Packages</a></li>
-                <li><a href="{{ route('destinations.index') }}" class="{{ request()->routeIs('destinations.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Destinations</a></li>
-                <li><a href="{{ route('hotels.index') }}" class="{{ request()->routeIs('hotels.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Hotels</a></li>
-                <li><a href="{{ route('rentals.index') }}" class="{{ request()->routeIs('rentals.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Rentals</a></li>
-                <li><a href="{{ route('guides.index') }}" class="{{ request()->routeIs('guides.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Guides</a></li>
-                <li><a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Blog</a></li>
-                <li><a href="{{ route('contact.index') }}" class="{{ request()->routeIs('contact.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Contact</a></li>
+                @if (isset($headerMenu) && $headerMenu && $headerMenu->items->isNotEmpty())
+                    @foreach ($headerMenu->items as $item)
+                        <li><a href="{{ $item->url }}" target="{{ $item->target === '_blank' ? '_blank' : '_self' }}" class="hover:text-[var(--accent)] transition">{{ $item->label }}</a></li>
+                    @endforeach
+                @else
+                    <li><a href="{{ route('packages.index') }}" class="{{ request()->routeIs('packages.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Packages</a></li>
+                    <li><a href="{{ route('destinations.index') }}" class="{{ request()->routeIs('destinations.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Destinations</a></li>
+                    <li><a href="{{ route('hotels.index') }}" class="{{ request()->routeIs('hotels.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Hotels</a></li>
+                    <li><a href="{{ route('rentals.index') }}" class="{{ request()->routeIs('rentals.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Rentals</a></li>
+                    <li><a href="{{ route('guides.index') }}" class="{{ request()->routeIs('guides.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Guides</a></li>
+                    <li><a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Blog</a></li>
+                    <li><a href="{{ route('contact.index') }}" class="{{ request()->routeIs('contact.*') ? 'text-[var(--accent)] font-semibold' : '' }} hover:text-[var(--accent)] transition">Contact</a></li>
+                @endif
             </ul>
             <div class="flex items-center gap-3">
                 @auth
@@ -38,37 +48,37 @@
                         </div>
                     </div>
                 @endauth
-                <a href="{{ route('booking.checkout') }}" class="bg-[var(--primary)] text-white px-6 py-2.5 rounded-full text-sm font-semibold ripple-btn hidden sm:inline-block">Plan My Journey</a>
+                <a href="{{ content('home.hero.button_link', route('booking.checkout')) }}" class="bg-[var(--primary)] text-white px-6 py-2.5 rounded-full text-sm font-semibold ripple-btn hidden sm:inline-block">{{ content('home.hero.button_text') }}</a>
             </div>
         </div>
     </nav>
 
     <!-- Hero: Cinematic Parallax -->
-    <header class="relative h-[120vh] overflow-hidden">
+    <header data-cms-section="hero" class="relative h-[120vh] overflow-hidden">
         <div id="heroBg" class="hero-bg absolute inset-0 w-full h-[140%] -top-[20%]">
-            <img src="{{ asset('storage/images/hero-everest.jpg') }}" class="w-full h-full object-cover" alt="Everest">
+            <img src="{{ media_url(content('home.hero.image')) }}" class="w-full h-full object-cover" alt="{{ content('home.hero.title') }}">
         </div>
         <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-[var(--dark)]"></div>
         
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] max-w-5xl text-center text-white">
-            <p class="text-sm tracking-[0.3em] uppercase mb-6 opacity-80 reveal-text">Explore &bull; Connect &bull; Grow</p>
+            <p class="text-sm tracking-[0.3em] uppercase mb-6 opacity-80 reveal-text">{{ content('home.hero.eyebrow') }}</p>
             <h1 class="display-text reveal-text" style="animation-delay: 0.2s;">
-                Explore Nepal<br><span class="italic-accent">Beyond Boundaries</span>
+                {{ content('home.hero.title') }}<br><span class="italic-accent">{{ content('home.hero.title_accent') }}</span>
             </h1>
             <p class="mt-8 text-lg max-w-2xl mx-auto opacity-90 font-light reveal-text" style="animation-delay: 0.4s;">
-                Technology-powered travel experiences designed for explorers, adventurers, and global travelers.
+                {{ content('home.hero.description') }}
             </p>
         </div>
 
         <div class="absolute bottom-32 left-0 right-0 z-20 px-10 hidden md:flex justify-between items-end text-white max-w-[1400px] mx-auto">
-            <div class="flex gap-12">
+            <div data-cms-section="stats" class="flex gap-12">
                 <div>
                     <h3 class="text-4xl font-bold counter" data-target="{{ $counterTravelers }}">0</h3>
-                    <p class="text-sm opacity-70 uppercase tracking-wider">Travelers</p>
+                    <p class="text-sm opacity-70 uppercase tracking-wider">{{ content('home.stats.travelers_label', 'Travelers') }}</p>
                 </div>
                 <div>
                     <h3 class="text-4xl font-bold counter" data-target="{{ $counterDestinations }}">0</h3>
-                    <p class="text-sm opacity-70 uppercase tracking-wider">Destinations</p>
+                    <p class="text-sm opacity-70 uppercase tracking-wider">{{ content('home.stats.destinations_label', 'Destinations') }}</p>
                 </div>
             </div>
             <div class="animate-float text-center">
@@ -143,18 +153,19 @@
         </div>
     </div>
 
+    @if (content_bool('home.about.enabled', true))
     <!-- The Ecosystem: Enhanced Dark Bento Grid -->
-    <section id="about" class="bg-[var(--dark)] text-white py-40 px-6 diagonal-top mt-20 relative overflow-hidden">
+    <section id="about" data-cms-section="about" class="bg-[var(--dark)] text-white py-40 px-6 diagonal-top mt-20 relative overflow-hidden">
         <div class="absolute top-0 left-1/4 w-96 h-96 bg-[var(--accent)] rounded-full filter blur-[150px] opacity-10"></div>
         <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-[var(--secondary)] rounded-full filter blur-[150px] opacity-10"></div>
 
         <div class="max-w-[1400px] mx-auto relative z-10">
             <div class="grid lg:grid-cols-3 gap-6 mb-20 items-end">
                 <div class="lg:col-span-2">
-                    <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">The Platform</span>
-                    <h2 class="text-5xl md:text-6xl mt-4 leading-none">A Complete <span class="italic-accent">Travel Ecosystem</span></h2>
+                    <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">{{ content('home.about.eyebrow') }}</span>
+                    <h2 class="text-5xl md:text-6xl mt-4 leading-none">{{ content('home.about.title') }} <span class="italic-accent">{{ content('home.about.title_accent') }}</span></h2>
                 </div>
-                <p class="text-gray-400 text-lg">Not just booking. A unified platform connecting every dot of your journey in Nepal and beyond.</p>
+                <p class="text-gray-400 text-lg">{{ content('home.about.description') }}</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-6 grid-rows-3 gap-6 auto-rows-[300px]">
@@ -165,14 +176,14 @@
                         <span class="text-xs bg-[var(--accent)]/20 text-[var(--accent)] px-3 py-1 rounded-full font-semibold uppercase tracking-wider inline-block mb-4">
                             <i class="fas fa-brain mr-1"></i> AI Powered
                         </span>
-                        <h3 class="text-4xl mb-3 max-w-md">Plan Your Perfect Himalayan Journey in Seconds</h3>
+                        <h3 class="text-4xl mb-3 max-w-md">{{ content('home.about.card1.title', 'Plan Your Perfect Himalayan Journey in Seconds') }}</h3>
                     </div>
                     <div class="relative z-10 flex items-end justify-between">
                         <div>
-                            <p class="text-gray-300 mb-6 max-w-sm">Tell us your style, let our AI craft the perfect itinerary, routes, and budgets instantly.</p>
-                            <button class="bg-white text-[var(--dark)] px-6 py-3 rounded-full text-sm font-bold ripple-btn flex items-center gap-2">
-                                <i class="fas fa-wand-magic-sparkles"></i> Plan with AI
-                            </button>
+                            <p class="text-gray-300 mb-6 max-w-sm">{{ content('home.about.card1.description', 'Tell us your style, let our AI craft the perfect itinerary, routes, and budgets instantly.') }}</p>
+                            <a href="{{ content('home.about.card1.button_link', route('calculator.index')) }}" class="inline-flex bg-white text-[var(--dark)] px-6 py-3 rounded-full text-sm font-bold ripple-btn items-center gap-2">
+                                <i class="fas fa-wand-magic-sparkles"></i> {{ content('home.about.card1.button_text', 'Plan with AI') }}
+                            </a>
                         </div>
                         <div class="hidden lg:block glass-light rounded-2xl p-4 shadow-2xl w-72 transform translate-y-10 group-hover:translate-y-0 transition duration-500 ease-out">
                             <div class="flex items-center gap-2 mb-3 border-b border-gray-200 pb-2">
@@ -195,8 +206,8 @@
                         <span class="text-xs bg-white/10 px-3 py-1 rounded-full">Live</span>
                     </div>
                     <div class="relative z-10">
-                        <h3 class="text-2xl mb-2">Travel Cost Calculator</h3>
-                        <p class="text-gray-400 text-sm mb-4">Real-time budget estimation.</p>
+                        <h3 class="text-2xl mb-2">{{ content('home.about.card2.title', 'Travel Cost Calculator') }}</h3>
+                        <p class="text-gray-400 text-sm mb-4">{{ content('home.about.card2.description', 'Real-time budget estimation.') }}</p>
                         <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
                             <div class="bg-green-500 h-full w-3/4 rounded-full"></div>
                         </div>
@@ -215,8 +226,8 @@
                         <span class="text-xs bg-green-500/20 text-green-400 px-3 py-1 rounded-full">Premium</span>
                     </div>
                     <div class="relative z-10">
-                        <h3 class="text-2xl mb-2">Trekking Gear Rental</h3>
-                        <p class="text-gray-400 text-sm mb-4">Professional equipment delivered to your hotel.</p>
+                        <h3 class="text-2xl mb-2">{{ content('home.about.card3.title', 'Trekking Gear Rental') }}</h3>
+                        <p class="text-gray-400 text-sm mb-4">{{ content('home.about.card3.description', 'Professional equipment delivered to your hotel.') }}</p>
                         <div class="flex gap-3 text-[var(--accent)] text-xl">
                             <i class="fas fa-suitcase" title="Backpacks"></i>
                             <i class="fas fa-mitten" title="Jackets"></i>
@@ -234,8 +245,8 @@
                         <span class="text-xs bg-white/10 px-3 py-1 rounded-full">Uber Style</span>
                     </div>
                     <div class="relative z-10">
-                        <h3 class="text-2xl mb-2">Premium Transport</h3>
-                        <p class="text-gray-400 text-sm">EVs, SUVs, Helicopters & Buses.</p>
+                        <h3 class="text-2xl mb-2">{{ content('home.about.card4.title', 'Premium Transport') }}</h3>
+                        <p class="text-gray-400 text-sm">{{ content('home.about.card4.description', 'EVs, SUVs, Helicopters & Buses.') }}</p>
                     </div>
                 </div>
 
@@ -247,8 +258,8 @@
                         <span class="text-xs bg-white/10 px-3 py-1 rounded-full">Verified</span>
                     </div>
                     <div class="relative z-10">
-                        <h3 class="text-2xl mb-2">Local Guides & Porters</h3>
-                        <p class="text-gray-400 text-sm">Connect with certified Himalayan experts.</p>
+                        <h3 class="text-2xl mb-2">{{ content('home.about.card5.title', 'Local Guides & Porters') }}</h3>
+                        <p class="text-gray-400 text-sm">{{ content('home.about.card5.description', 'Connect with certified Himalayan experts.') }}</p>
                     </div>
                 </div>
 
@@ -260,20 +271,22 @@
                         <span class="text-xs bg-red-500/20 text-red-400 px-3 py-1 rounded-full">24/7</span>
                     </div>
                     <div class="relative z-10">
-                        <h3 class="text-2xl mb-2">Safety & SOS Support</h3>
-                        <p class="text-gray-400 text-sm">Real-time tracking and emergency assistance.</p>
+                        <h3 class="text-2xl mb-2">{{ content('home.about.card6.title', 'Safety & SOS Support') }}</h3>
+                        <p class="text-gray-400 text-sm">{{ content('home.about.card6.description', 'Real-time tracking and emergency assistance.') }}</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    @endif
 
+    @if (content_bool('home.destinations.enabled', true))
     <!-- Featured Destinations: Horizontal Cinematic Carousel -->
-    <section id="destinations" class="bg-[var(--beige)] py-32 overflow-hidden">
+    <section id="destinations" data-cms-section="destinations" class="bg-[var(--beige)] py-32 overflow-hidden">
         <div class="max-w-[1400px] mx-auto px-6 mb-16 flex justify-between items-end">
             <div>
-                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">Featured</span>
-                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Cinematic <span class="italic-accent">Destinations</span></h2>
+                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">{{ content('home.destinations.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.destinations.title') }} <span class="italic-accent">{{ content('home.destinations.title_accent') }}</span></h2>
             </div>
             <div class="flex gap-4">
                 <button id="destPrev" class="w-14 h-14 border border-[var(--primary)] rounded-full flex items-center justify-center hover:bg-[var(--primary)] hover:text-white transition"><i class="fas fa-arrow-left"></i></button>
@@ -282,9 +295,11 @@
         </div>
         <div id="destCarousel" class="flex gap-8 overflow-x-auto no-scrollbar scroll-smooth pl-6 pb-6"></div>
     </section>
+    @endif
 
+    @if (content_bool('home.packages.enabled', true))
     <!-- Nepal Packages: Magazine Split Layout -->
-    <section id="packages" class="bg-white py-32 px-6">
+    <section id="packages" data-cms-section="packages" class="bg-white py-32 px-6">
         <div class="max-w-[1400px] mx-auto grid lg:grid-cols-2 gap-16 items-center">
             <div class="relative h-[800px] rounded-[2rem] overflow-hidden group">
                 @if($featuredPackages->isNotEmpty())
@@ -308,8 +323,8 @@
                 @endif
             </div>
             <div class="lg:pl-10">
-                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">Curated Journeys</span>
-                <h2 class="text-5xl md:text-6xl mt-4 mb-10 leading-none text-[var(--primary)]">Story-Driven <br><span class="italic-accent">Trekking Packages</span></h2>
+                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">{{ content('home.packages.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 mb-10 leading-none text-[var(--primary)]">{{ content('home.packages.title') }} <br><span class="italic-accent">{{ content('home.packages.title_accent') }}</span></h2>
                 <div class="space-y-12">
                     @forelse($packages->take(3) as $package)
                         <a href="{{ route('packages.show', $package->slug) }}" class="group border-b border-gray-200 pb-8 flex justify-between items-start gap-8 cursor-pointer" style="{{ $loop->last ? 'border: none;' : '' }}">
@@ -371,13 +386,16 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.outbound.enabled', true))
     <!-- Outbound Tours: Luxury Magazine Grid -->
-    <section id="outbound" class="bg-[var(--dark)] text-white py-32 px-6 diagonal-bottom">
+    <section id="outbound" data-cms-section="outbound" class="bg-[var(--dark)] text-white py-32 px-6 diagonal-bottom">
         <div class="max-w-[1400px] mx-auto">
             <div class="text-center mb-20">
-                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">Outbound Travel</span>
-                <h2 class="text-5xl md:text-6xl mt-4">Explore <span class="italic-accent">Beyond Nepal</span></h2>
-                <p class="text-gray-400 mt-4 max-w-xl mx-auto">Curated luxury international experiences.</p>
+                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">{{ content('home.outbound.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4">{{ content('home.outbound.title') }} <span class="italic-accent">{{ content('home.outbound.title_accent') }}</span></h2>
+                <p class="text-gray-400 mt-4 max-w-xl mx-auto">{{ content('home.outbound.description') }}</p>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                 @forelse($outboundDestinations as $dest)
@@ -431,15 +449,18 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.stays.enabled', true))
     <!-- Stays: Airbnb Inspired Overlap -->
-    <section id="stay" class="relative py-32 bg-[var(--beige)] overflow-hidden">
+    <section id="stay" data-cms-section="stays" class="relative py-32 bg-[var(--beige)] overflow-hidden">
         <div class="absolute inset-0 opacity-30">
             <img src="{{ asset('storage/images/pokhara-lake.jpg') }}" class="w-full h-full object-cover blur-3xl" alt="bg">
         </div>
         <div class="relative max-w-[1400px] mx-auto px-6">
             <div class="text-center mb-20">
-                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">Accommodation</span>
-                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Find Your <span class="italic-accent">Perfect Stay</span></h2>
+                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">{{ content('home.stays.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.stays.title') }} <span class="italic-accent">{{ content('home.stays.title_accent') }}</span></h2>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 @forelse($featuredHotels as $hotel)
@@ -514,16 +535,18 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if (content_bool('home.transport_gear.enabled', true))
     <!-- Transport & Gear: Apple Store Split -->
-    <section class="bg-white py-32 px-6">
+    <section data-cms-section="transport_gear" class="bg-white py-32 px-6">
         <div class="max-w-[1400px] mx-auto grid lg:grid-cols-2 gap-12">
             <div class="bg-[var(--dark)] rounded-[2rem] p-10 text-white relative overflow-hidden h-[600px] flex flex-col justify-between group">
                 <img src="{{ asset('storage/images/transport-car.jpg') }}" class="bg-img-cover opacity-20 group-hover:opacity-30 transition duration-700">
                 <div class="absolute inset-0 bg-gradient-to-t from-[var(--dark)] to-[var(--dark)]/80"></div>
                 <div class="relative z-10">
-                    <h3 class="text-4xl mb-4">Premium <span class="italic-accent">Transport</span></h3>
-                    <p class="text-gray-400 mb-8">From EVs to Helicopters. Book in seconds.</p>
+                    <h3 class="text-4xl mb-4">{{ content('home.transport.title', 'Premium') }} <span class="italic-accent">{{ content('home.transport.title_accent', 'Transport') }}</span></h3>
+                    <p class="text-gray-400 mb-8">{{ content('home.transport.description', 'From EVs to Helicopters. Book in seconds.') }}</p>
                     <div class="space-y-4">
                         @forelse(($featuredTransports ?? $transports)->take(3) as $transport)
                             <div class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-white/10 transition">
@@ -564,8 +587,8 @@
                 <img src="{{ asset('storage/images/gear-equipment.jpg') }}" class="bg-img-cover opacity-10 group-hover:opacity-20 transition duration-700">
                 <div class="absolute inset-0 bg-[var(--beige)]/80"></div>
                 <div class="relative z-10">
-                    <h3 class="text-4xl mb-4 text-[var(--primary)]">Pro <span class="italic-accent">Gear Rental</span></h3>
-                    <p class="text-gray-500 mb-8">Professional equipment. Delivered to your door.</p>
+                    <h3 class="text-4xl mb-4 text-[var(--primary)]">{{ content('home.gear.title', 'Pro') }} <span class="italic-accent">{{ content('home.gear.title_accent', 'Gear Rental') }}</span></h3>
+                    <p class="text-gray-500 mb-8">{{ content('home.gear.description', 'Professional equipment. Delivered to your door.') }}</p>
                     <div class="grid grid-cols-2 gap-6">
                         @forelse(($featuredRentals ?? $rentals)->take(2) as $rental)
                             <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-xl transition duration-300 group cursor-pointer">
@@ -602,12 +625,15 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.guides.enabled', true))
     <!-- Guides: LinkedIn Profile Style -->
-    <section class="bg-[var(--beige)] py-32 px-6 overflow-hidden">
+    <section data-cms-section="guides" class="bg-[var(--beige)] py-32 px-6 overflow-hidden">
         <div class="max-w-[1400px] mx-auto">
             <div class="text-center mb-20">
-                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">The Locals</span>
-                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Meet Your <span class="italic-accent">Experts</span></h2>
+                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">{{ content('home.guides.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.guides.title') }} <span class="italic-accent">{{ content('home.guides.title_accent') }}</span></h2>
             </div>
             <div class="flex gap-8 overflow-x-auto no-scrollbar pb-6">
                 @forelse($guides->take(6) as $guide)
@@ -698,13 +724,16 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.photos.enabled', true))
     <!-- Photography Marketplace: Pinterest Masonry -->
-    <section id="marketplace" class="bg-[var(--dark)] text-white py-32 px-6">
+    <section id="marketplace" data-cms-section="photos" class="bg-[var(--dark)] text-white py-32 px-6">
         <div class="max-w-[1400px] mx-auto">
             <div class="flex justify-between items-end mb-16">
                 <div>
-                    <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">Marketplace</span>
-                    <h2 class="text-5xl md:text-6xl mt-4">Through Local <span class="italic-accent">Lenses</span></h2>
+                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">{{ content('home.photos.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4">{{ content('home.photos.title', 'Through Local') }} <span class="italic-accent">{{ content('home.photos.title_accent') }}</span></h2>
                 </div>
                 <div class="flex gap-2">
                     <a href="{{ route('photos.index') }}" class="text-sm glass px-4 py-2 rounded-full hover:bg-white/20">Buy Photos</a>
@@ -791,13 +820,16 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.tools.enabled', true))
     <!-- Travel Tools: SaaS Dashboard Widgets -->
-    <section id="tools" class="bg-[var(--off-white)] py-32 px-6">
+    <section id="tools" data-cms-section="tools" class="bg-[var(--off-white)] py-32 px-6">
         <div class="max-w-[1400px] mx-auto">
             <div class="text-center mb-20">
-                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">Smart Travel</span>
-                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Essential <span class="italic-accent">Travel Tools</span></h2>
-                <p class="text-gray-500 mt-4 max-w-xl mx-auto">Everything you need to plan, budget, and prepare for your journey.</p>
+                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">{{ content('home.tools.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.tools.title') }} <span class="italic-accent">{{ content('home.tools.title_accent') }}</span></h2>
+                <p class="text-gray-500 mt-4 max-w-xl mx-auto">{{ content('home.tools.description', 'Everything you need to plan, budget, and prepare for your journey.') }}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition duration-300 group relative h-64">
@@ -809,10 +841,10 @@
                             <span class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full font-semibold">Live</span>
                         </div>
                         <div>
-                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">Weather Forecast</h4>
+                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">{{ content('home.tools.card1.label', 'Weather Forecast') }}</h4>
                             <div class="flex items-end gap-2">
-                                <span class="text-4xl font-bold text-[var(--primary)]">-5&deg;</span>
-                                <span class="text-sm text-gray-500 mb-1">Everest</span>
+                                <span class="text-4xl font-bold text-[var(--primary)]">{{ content('home.tools.card1.value', '-5°') }}</span>
+                                <span class="text-sm text-gray-500 mb-1">{{ content('home.tools.card1.sub', 'Everest') }}</span>
                             </div>
                         </div>
                     </div>
@@ -823,13 +855,13 @@
                     <div class="relative p-6 h-full flex flex-col justify-between">
                         <div class="flex justify-between items-center">
                             <i class="fas fa-coins text-3xl text-[var(--accent)] group-hover:scale-110 transition"></i>
-                            <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full font-semibold">USD</span>
+                            <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full font-semibold">FX</span>
                         </div>
                         <div>
-                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">Currency Converter</h4>
+                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">{{ content('home.tools.card2.label', 'Currency Converter') }}</h4>
                             <div class="flex items-end gap-2">
-                                <span class="text-4xl font-bold text-[var(--primary)]">133</span>
-                                <span class="text-sm text-gray-500 mb-1">NPR</span>
+                                <span class="text-4xl font-bold text-[var(--primary)]">{{ content('home.tools.card2.value', '134') }}</span>
+                                <span class="text-sm text-gray-500 mb-1">{{ content('home.tools.card2.sub', 'NPR / USD') }}</span>
                             </div>
                         </div>
                     </div>
@@ -840,12 +872,12 @@
                     <div class="relative p-6 h-full flex flex-col justify-between">
                         <div class="flex justify-between items-center">
                             <i class="fas fa-passport text-3xl text-[var(--accent)] group-hover:scale-110 transition"></i>
-                            <span class="text-xs bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full font-semibold">On Arrival</span>
+                            <span class="text-xs bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full font-semibold">{{ content('home.tools.card3.sub', 'On Arrival') }}</span>
                         </div>
                         <div>
-                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">Visa Guide</h4>
+                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">{{ content('home.tools.card3.label', 'Visa Guide') }}</h4>
                             <div class="flex items-end gap-2">
-                                <span class="text-4xl font-bold text-[var(--primary)]">30 Days</span>
+                                <span class="text-4xl font-bold text-[var(--primary)]">{{ content('home.tools.card3.value', '30 Days') }}</span>
                             </div>
                         </div>
                     </div>
@@ -856,12 +888,12 @@
                     <div class="relative p-6 h-full flex flex-col justify-between">
                         <div class="flex justify-between items-center">
                             <i class="fas fa-pray text-3xl text-[var(--accent)] group-hover:scale-110 transition"></i>
-                            <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full font-semibold">Upcoming</span>
+                            <span class="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full font-semibold">{{ content('home.tools.card4.sub', 'Upcoming') }}</span>
                         </div>
                         <div>
-                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">Festival Calendar</h4>
+                            <h4 class="text-sm text-gray-600 uppercase tracking-wider mb-2">{{ content('home.tools.card4.label', 'Festival Calendar') }}</h4>
                             <div class="flex items-end gap-2">
-                                <span class="text-2xl font-bold text-[var(--primary)]">Dashain</span>
+                                <span class="text-2xl font-bold text-[var(--primary)]">{{ content('home.tools.card4.value', 'Dashain') }}</span>
                             </div>
                         </div>
                     </div>
@@ -869,14 +901,16 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if (content_bool('home.blogs.enabled', true))
     <!-- Blogs: Editorial Magazine Layout -->
-    <section id="blogs" class="bg-white py-32 px-6">
+    <section id="blogs" data-cms-section="blogs" class="bg-white py-32 px-6">
         <div class="max-w-[1400px] mx-auto">
             <div class="flex justify-between items-end mb-16">
                 <div>
-                    <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">Journal</span>
-                    <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Travel <span class="italic-accent">Stories</span></h2>
+                <span class="text-[var(--accent)] text-sm font-semibold uppercase tracking-widest">{{ content('home.blogs.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.blogs.title') }} <span class="italic-accent">{{ content('home.blogs.title_accent') }}</span></h2>
                 </div>
                 <a href="{{ route('blog.index') }}" class="hidden md:flex items-center gap-2 text-[var(--primary)] font-semibold hover:text-[var(--accent)] transition">View All Articles <i class="fas fa-arrow-right"></i></a>
             </div>
@@ -959,11 +993,14 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.testimonials.enabled', true))
     <!-- Testimonials: Auto-scrolling Glass Cards -->
-    <section class="bg-[var(--beige)] py-32 overflow-hidden">
+    <section data-cms-section="testimonials" class="bg-[var(--beige)] py-32 overflow-hidden">
         <div class="max-w-[1400px] mx-auto px-6 text-center mb-16">
-            <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">Reviews</span>
-            <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">Loved by <span class="italic-accent">Travelers</span></h2>
+                <span class="text-[var(--secondary)] text-sm font-semibold uppercase tracking-widest">{{ content('home.testimonials.eyebrow') }}</span>
+                <h2 class="text-5xl md:text-6xl mt-4 text-[var(--primary)]">{{ content('home.testimonials.title') }} <span class="italic-accent">{{ content('home.testimonials.title_accent') }}</span></h2>
         </div>
         <div class="flex gap-6 marquee-track">
             @forelse($testimonials as $testimonial)
@@ -1040,10 +1077,13 @@
         </div>
     </section>
 
+    @endif
+
+    @if (content_bool('home.partners.enabled', true))
     <!-- Partners: Minimal Logo Marquee -->
-    <section class="bg-[var(--dark)] py-20 overflow-hidden relative">
+    <section data-cms-section="partners" class="bg-[var(--dark)] py-20 overflow-hidden relative">
         <img src="{{ asset('storage/images/weather-clouds.jpg') }}" class="bg-img-cover opacity-10">
-        <div class="relative z-10 text-center mb-12 text-white/50 uppercase tracking-widest text-sm">Our Trusted Partners</div>
+        <div class="relative z-10 text-center mb-12 text-white/50 uppercase tracking-widest text-sm">{{ content('home.partners.title', 'Our Trusted Partners') }}</div>
         <div class="relative z-10 flex gap-16 marquee-track opacity-60 text-white">
             <i class="fab fa-airbnb text-5xl"></i>
             <i class="fab fa-cc-visa text-5xl"></i>
@@ -1062,64 +1102,20 @@
         </div>
     </section>
 
+    @endif
+
     <!-- Final CTA: Parallax Fixed -->
-    <section class="relative h-[80vh] flex items-center justify-center text-center bg-fixed bg-cover bg-center" style="background-image: url('{{ asset('storage/images/hiking-guide.jpg') }}');">
+    <section data-cms-section="cta" class="relative h-[80vh] flex items-center justify-center text-center bg-fixed bg-cover bg-center" style="background-image: url('{{ media_url(content('home.cta.image')) }}');">
         <div class="absolute inset-0 bg-black/60"></div>
         <div class="relative z-10 text-white max-w-3xl mx-auto px-6">
-            <h2 class="text-5xl md:text-7xl mb-6 leading-none">Your Next <br><span class="italic-accent">Adventure</span> Begins Here</h2>
-            <p class="text-xl opacity-80 mb-10 max-w-xl mx-auto">Join thousands of explorers. Experience Nepal the right way.</p>
-            <a href="{{ route('packages.index') }}" class="inline-block bg-white text-[var(--primary)] px-10 py-4 rounded-full font-bold text-lg hover:bg-[var(--accent)] hover:text-white transition duration-300 ripple-btn">Start Planning</a>
+            <h2 class="text-5xl md:text-7xl mb-6 leading-none">{{ content('home.cta.title') }} <br><span class="italic-accent">{{ content('home.cta.title_accent') }}</span> {{ content('home.cta.title_suffix') }}</h2>
+            <p class="text-xl opacity-80 mb-10 max-w-xl mx-auto">{{ content('home.cta.description') }}</p>
+            <a href="{{ content('home.cta.button_link', route('packages.index')) }}" class="inline-block bg-white text-[var(--primary)] px-10 py-4 rounded-full font-bold text-lg hover:bg-[var(--accent)] hover:text-white transition duration-300 ripple-btn">{{ content('home.cta.button_text') }}</a>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer id="contact" class="bg-[var(--dark)] text-white pt-20 pb-10 px-6">
-        <div class="max-w-[1400px] mx-auto">
-            <div class="grid md:grid-cols-4 gap-12 mb-16 border-b border-white/10 pb-16">
-                <div class="md:col-span-2">
-                    <h3 class="text-3xl mb-4">Abhiyan Global</h3>
-                    <p class="text-gray-400 max-w-sm">Nepal's premium travel technology platform. Explore. Connect. Grow.</p>
-                </div>
-                <div>
-                    <h4 class="text-sm uppercase tracking-widest text-gray-500 mb-4">Platform</h4>
-                    <ul class="space-y-2">
-                        <li><a href="{{ route('destinations.index') }}" class="hover:text-[var(--accent)] transition">Destinations</a></li>
-                        <li><a href="#stay" class="hover:text-[var(--accent)] transition">Stays</a></li>
-                        <li><a href="#packages" class="hover:text-[var(--accent)] transition">Transport</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-sm uppercase tracking-widest text-gray-500 mb-4">Company</h4>
-                    <ul class="space-y-2">
-                        <li><a href="#about" class="hover:text-[var(--accent)] transition">About Us</a></li>
-                        <li><a href="#contact" class="hover:text-[var(--accent)] transition">Contact</a></li>
-                        <li><a href="{{ route('privacy') }}" class="hover:text-[var(--accent)] transition">Privacy Policy</a></li>
-                        <li><a href="{{ route('terms') }}" class="hover:text-[var(--accent)] transition">Terms &amp; Conditions</a></li>
-                        @guest
-                            <li><a href="{{ route('login') }}" class="hover:text-[var(--accent)] transition">Login</a></li>
-                            <li><a href="{{ route('register') }}" class="hover:text-[var(--accent)] transition">Register</a></li>
-                        @else
-                            <li><a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('staff.dashboard') }}" class="hover:text-[var(--accent)] transition">Dashboard</a></li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="hover:text-[var(--accent)] transition">Logout ({{ auth()->user()->name }})</button>
-                                </form>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
-            </div>
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-                <p>&copy; {{ date('Y') }} Abhiyan Global Services. Designed for explorers.</p>
-                <div class="flex gap-6 text-xl">
-                    <a href="#" class="hover:text-white transition"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="hover:text-white transition"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="hover:text-white transition"><i class="fab fa-linkedin"></i></a>
-                </div>
-            </div>
-        </div>
-    </footer>
+    <!-- Footer (Unified Single Source of Truth from Branding, Footer & Contact) -->
+    @include('frontend.partials.footer', ['seamlessTop' => true])
 @endsection
 
 @push('scripts')
@@ -1153,5 +1149,30 @@
     const destPrev = document.getElementById('destPrev');
     if (destNext) destNext.addEventListener('click', () => carousel.scrollBy({ left: 632, behavior: 'smooth' }));
     if (destPrev) destPrev.addEventListener('click', () => carousel.scrollBy({ left: -632, behavior: 'smooth' }));
+
+    @if (!empty($isAdminPreview))
+        // Live Preview Bridge: highlight sections from Site Editor & allow clicking to edit.
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
+            if (event.data?.type === 'cms:highlight' && event.data.section) {
+                document.querySelectorAll('[data-cms-section]').forEach(el => {
+                    el.style.outline = '';
+                    el.style.outlineOffset = '';
+                });
+                const target = document.querySelector(`[data-cms-section="${event.data.section}"]`);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.style.outline = '4px solid #4f46e5';
+                    target.style.outlineOffset = '-4px';
+                }
+            }
+        });
+        document.querySelectorAll('[data-cms-section]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target.closest('a, button, input, select, form')) return;
+                window.parent?.postMessage({ type: 'cms:select', section: el.dataset.cmsSection }, window.location.origin);
+            });
+        });
+    @endif
 </script>
 @endpush

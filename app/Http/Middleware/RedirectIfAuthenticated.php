@@ -22,7 +22,9 @@ class RedirectIfAuthenticated
 
                 $target = $user && method_exists($user, 'isAdmin') && $user->isAdmin()
                     ? route('admin.dashboard')
-                    : route('staff.dashboard');
+                    : ($user && $user->role === 'customer'
+                        ? route('portal.dashboard')
+                        : route('staff.dashboard'));
 
                 return redirect($target);
             }

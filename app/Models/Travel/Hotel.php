@@ -56,14 +56,30 @@ class Hotel extends Model
         parent::boot();
 
         static::creating(function ($hotel) {
-            $hotel->slug = Str::slug($hotel->name);
+            $hotel->slug = static::uniqueSlug($hotel->slug ?: $hotel->name);
         });
 
         static::updating(function ($hotel) {
-            if ($hotel->isDirty('name')) {
-                $hotel->slug = Str::slug($hotel->name);
+            if ($hotel->isDirty('name') || $hotel->isDirty('slug')) {
+                $hotel->slug = static::uniqueSlug($hotel->slug ?: $hotel->name, $hotel->id);
             }
         });
+    }
+
+    public static function uniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($source) ?: 'hotel';
+        $slug = $base;
+        $i = 1;
+
+        while (static::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . (++$i);
+        }
+
+        return $slug;
     }
 
     public function creator()

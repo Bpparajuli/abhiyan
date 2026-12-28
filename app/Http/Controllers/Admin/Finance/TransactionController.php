@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
-    protected $financeService;
+    protected FinanceService $financeService;
 
     public function __construct(FinanceService $financeService)
     {
@@ -22,26 +22,29 @@ class TransactionController extends Controller
     {
         $query = Transaction::with(['account', 'creator']);
 
-        if ($request->type) {
+        if ($request->filled('type')) {
             $query->where('type', $request->type);
         }
 
-        if ($request->category) {
+        if ($request->filled('category')) {
             $query->where('category', $request->category);
         }
 
-        if ($request->date_from) {
+        if ($request->filled('account_id')) {
+            $query->where('account_id', $request->account_id);
+        }
+
+        if ($request->filled('date_from')) {
             $query->whereDate('transaction_date', '>=', $request->date_from);
         }
 
-        if ($request->date_to) {
+        if ($request->filled('date_to')) {
             $query->whereDate('transaction_date', '<=', $request->date_to);
         }
 
-        $transactions = $query->orderBy('transaction_date', 'desc')->paginate(20);
-
+        $transactions = $query->orderByDesc('transaction_date')->orderByDesc('id')->paginate(20)->withQueryString();
         $accounts = Account::active()->get();
-        $categories = ['booking_payment', 'salary', 'operational', 'marketing', 'other'];
+        $categories = array_keys(config('finance.transaction_categories', []));
 
         return view('admin.finance.transactions.index', compact('transactions', 'accounts', 'categories'));
     }
@@ -49,7 +52,7 @@ class TransactionController extends Controller
     public function create()
     {
         $accounts = Account::active()->get();
-        $categories = ['booking_payment', 'salary', 'operational', 'marketing', 'other'];
+        $categories = array_keys(config('finance.transaction_categories', []));
 
         return view('admin.finance.transactions.create', compact('accounts', 'categories'));
     }
@@ -58,9 +61,9 @@ class TransactionController extends Controller
     {
         $validated = $request->validate([
             'type' => 'required|in:income,expense',
-            'category' => 'required|string',
-            'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'category' => 'required|string|max:100',
+            'amount' => 'required|numeric|gt:0',
+            'description' => 'nullable|string|max:1000',
             'transaction_date' => 'required|date',
             'account_id' => 'required|exists:accounts,id',
         ]);
@@ -73,11 +76,36 @@ class TransactionController extends Controller
             ->with('success', 'Transaction recorded successfully.');
     }
 
-    public function destroy(Transaction $transaction)
+    public function edit(Transaction $transaction)
     {
-        $transaction->delete();
+        $accounts = Account::active()->get();
+        $categories = array_keys(config('finance.transaction_categories', []));
+
+        return view('admin.finance.transactions.edit', compact('transaction', 'accounts', 'categories'));
+    }
+
+    public function update(Request $request, Transaction $transaction)
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:income,expense',
+            'category' => 'required|string|max:100',
+            'amount' => 'required|numeric|gt:0',
+            'description' => 'nullable|string|max:1000',
+            'transaction_date' => 'required|date',
+            'account_id' => 'required|exists:accounts,id',
+        ]);
+
+        $this->financeService->updateTransaction($transaction, $validated);
 
         return redirect()->route('admin.finance.transactions.index')
-            ->with('success', 'Transaction deleted.');
+            ->with('success', 'Transaction updated and account balance adjusted.');
+    }
+
+    public function destroy(Transaction $transaction)
+    {
+        $this->financeService->deleteTransaction($transaction);
+
+        return redirect()->route('admin.finance.transactions.index')
+            ->with('success', 'Transaction deleted and account balance reversed.');
     }
 }

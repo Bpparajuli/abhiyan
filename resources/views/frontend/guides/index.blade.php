@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4">
-            <h1 class="text-3xl font-bold text-gray-900 mb-8">Our Expert Tour Guides</h1>
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">{{ content('guides.title') }}</h1>
 
             <!-- Filters -->
             <div class="bg-white rounded-lg shadow p-6 mb-8">

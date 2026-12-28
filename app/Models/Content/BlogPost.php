@@ -43,14 +43,30 @@ class BlogPost extends Model
         parent::boot();
 
         static::creating(function ($post) {
-            $post->slug = Str::slug($post->title);
+            $post->slug = static::uniqueSlug($post->slug ?: $post->title);
         });
 
         static::updating(function ($post) {
-            if ($post->isDirty('title')) {
-                $post->slug = Str::slug($post->title);
+            if ($post->isDirty('title') || $post->isDirty('slug')) {
+                $post->slug = static::uniqueSlug($post->slug ?: $post->title, $post->id);
             }
         });
+    }
+
+    public static function uniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($source) ?: 'post';
+        $slug = $base;
+        $i = 1;
+
+        while (static::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . (++$i);
+        }
+
+        return $slug;
     }
 
     public function author()

@@ -5,12 +5,16 @@ namespace App\Services;
 use App\Models\Crm\Notification;
 use App\Models\Crm\Task;
 use App\Models\Crm\UserNotification;
-use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
     public function sendInApp(array $data, array $userIds): void
     {
+        $userIds = array_values(array_unique(array_filter(array_map('intval', $userIds))));
+        if (empty($userIds)) {
+            return;
+        }
+
         $notification = Notification::create([
             'title' => $data['title'],
             'message' => $data['message'],
@@ -39,20 +43,21 @@ class NotificationService
 
     public function sendTaskCompleted(Task $task): void
     {
-        $creatorId = $task->created_by;
+        if (!$task->created_by) {
+            return;
+        }
 
         $this->sendInApp([
             'title' => 'Task Completed',
             'message' => "Task has been completed: {$task->title}",
             'type' => 'task_completed',
             'data' => ['task_id' => $task->id],
-        ], [$creatorId]);
+        ], [(int) $task->created_by]);
     }
 
     public function sendTaskReminder(Task $task): void
     {
-        $assignedUsers = $task->assignments()->with('user')->get();
-        $userIds = $assignedUsers->pluck('user_id')->toArray();
+        $userIds = $task->assignments()->pluck('user_id')->all();
 
         $this->sendInApp([
             'title' => 'Task Reminder',
@@ -75,7 +80,7 @@ class NotificationService
     {
         return UserNotification::with('notification')
             ->where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('created_at')
             ->limit($limit)
             ->get();
     }

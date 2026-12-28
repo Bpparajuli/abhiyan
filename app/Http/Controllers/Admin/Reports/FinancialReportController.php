@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Admin\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Finance\Transaction;
-use App\Models\Finance\Invoice;
 use App\Services\FinanceService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class FinancialReportController extends Controller
 {
-    protected $financeService;
+    protected FinanceService $financeService;
 
     public function __construct(FinanceService $financeService)
     {
@@ -20,28 +20,30 @@ class FinancialReportController extends Controller
 
     public function index(Request $request)
     {
-        $startDate = $request->start_date ?? now()->startOfMonth()->toDateString();
-        $endDate = $request->end_date ?? now()->endOfMonth()->toDateString();
+        $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
 
         $summary = $this->financeService->getFinancialSummary($startDate, $endDate);
 
-        // Monthly income chart data
-        $monthlyIncome = Transaction::income()
-            ->whereYear('transaction_date', now()->year)
-            ->selectRaw('MONTH(transaction_date) as month, SUM(amount) as total')
-            ->groupBy('month')
-            ->pluck('total', 'month')
-            ->toArray();
+        // Database-agnostic monthly aggregation (works on SQLite, MySQL, MariaDB, PostgreSQL).
+        $monthlyIncome = array_fill(1, 12, 0.0);
+        $monthlyExpense = array_fill(1, 12, 0.0);
 
-        $monthlyExpense = Transaction::expense()
+        $yearTransactions = Transaction::query()
             ->whereYear('transaction_date', now()->year)
-            ->selectRaw('MONTH(transaction_date) as month, SUM(amount) as total')
-            ->groupBy('month')
-            ->pluck('total', 'month')
-            ->toArray();
+            ->get(['type', 'amount', 'transaction_date']);
+
+        foreach ($yearTransactions as $tx) {
+            $month = (int) Carbon::parse($tx->transaction_date)->month;
+            if ($tx->type === 'income') {
+                $monthlyIncome[$month] += (float) $tx->amount;
+            } else {
+                $monthlyExpense[$month] += (float) $tx->amount;
+            }
+        }
 
         $recentTransactions = Transaction::with('account')
-            ->orderBy('transaction_date', 'desc')
+            ->orderByDesc('transaction_date')
             ->limit(10)
             ->get();
 

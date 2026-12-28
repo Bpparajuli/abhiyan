@@ -95,9 +95,9 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Select Account</label>
                         <select name="account_id" required class="mt-1 block w-full rounded-md border-gray-300">
-                            @foreach (\App\Models\Finance\Account::active()->get() as $account)
+                            @foreach ($accounts as $account)
                                 <option value="{{ $account->id }}">{{ $account->name }} (Balance:
-                                    ${{ number_format($account->balance, 2) }})</option>
+                                    {{ $account->currency ?: 'USD' }} {{ number_format((float) $account->balance, 2) }})</option>
                             @endforeach
                         </select>
                     </div>

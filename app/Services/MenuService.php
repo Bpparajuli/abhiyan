@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class MenuService
 {
-    public function getMenu($location)
+    public function getMenu(string $location)
     {
         return Cache::remember('menu_' . $location, 3600, function () use ($location) {
             return Menu::active()
@@ -21,30 +21,34 @@ class MenuService
         });
     }
 
-    public function renderNav($location, $class = '', $linkClass = '')
+    public function renderNav(string $location, string $class = '', string $linkClass = ''): string
     {
         $menu = $this->getMenu($location);
         if (!$menu || $menu->items->isEmpty()) {
             return '';
         }
 
-        $html = '<ul class="' . $class . '">';
+        $html = '<ul class="' . e($class) . '">';
         foreach ($menu->items as $item) {
             $hasChildren = $item->children->count() > 0;
             $liClass = $hasChildren ? 'relative group' : '';
             $html .= '<li class="' . $liClass . '">';
-            
-            $icon = $item->icon ? '<i class="' . $item->icon . ' mr-1"></i>' : '';
-            $target = $item->target === '_blank' ? ' target="_blank"' : '';
-            
-            $html .= '<a href="' . $item->url . '" class="' . $linkClass . '"' . $target . '>' . $icon . e($item->label) . '</a>';
+
+            $safeUrl = $this->sanitizeUrl((string) $item->url);
+            $safeIcon = $this->sanitizeIconClass((string) ($item->icon ?? ''));
+            $icon = $safeIcon !== '' ? '<i class="' . e($safeIcon) . ' mr-1"></i>' : '';
+            $target = $item->target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+            $html .= '<a href="' . e($safeUrl) . '" class="' . e($linkClass) . '"' . $target . '>' . $icon . e($item->label) . '</a>';
 
             if ($hasChildren) {
                 $html .= '<ul class="absolute left-0 top-full mt-2 bg-white shadow-xl rounded-xl py-2 min-w-[200px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">';
                 foreach ($item->children as $child) {
-                    $childIcon = $child->icon ? '<i class="' . $child->icon . ' mr-2"></i>' : '';
-                    $childTarget = $child->target === '_blank' ? ' target="_blank"' : '';
-                    $html .= '<li><a href="' . $child->url . '" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-[var(--accent)] transition"' . $childTarget . '>' . $childIcon . e($child->label) . '</a></li>';
+                    $childUrl = $this->sanitizeUrl((string) $child->url);
+                    $childIconClass = $this->sanitizeIconClass((string) ($child->icon ?? ''));
+                    $childIcon = $childIconClass !== '' ? '<i class="' . e($childIconClass) . ' mr-2"></i>' : '';
+                    $childTarget = $child->target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
+                    $html .= '<li><a href="' . e($childUrl) . '" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-[var(--accent)] transition"' . $childTarget . '>' . $childIcon . e($child->label) . '</a></li>';
                 }
                 $html .= '</ul>';
             }
@@ -56,11 +60,43 @@ class MenuService
         return $html;
     }
 
-    public function clearCache()
+    public function clearCache(): void
     {
-        $locations = ['header', 'footer', 'sidebar'];
+        $locations = Menu::query()
+            ->whereNotNull('location')
+            ->distinct()
+            ->pluck('location')
+            ->merge(['header', 'footer', 'sidebar'])
+            ->unique();
+
         foreach ($locations as $location) {
             Cache::forget('menu_' . $location);
         }
+    }
+
+    protected function sanitizeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '#';
+        }
+
+        $lower = strtolower($url);
+        foreach (['javascript:', 'vbscript:', 'data:', 'file:'] as $blocked) {
+            if (str_starts_with($lower, $blocked)) {
+                return '#';
+            }
+        }
+
+        if (preg_match('#^(https?:|mailto:|tel:|/|\#|\./|\.\./)#i', $url) || !preg_match('#^[a-z][a-z0-9+.-]*:#i', $url)) {
+            return $url;
+        }
+
+        return '#';
+    }
+
+    protected function sanitizeIconClass(string $icon): string
+    {
+        return trim((string) preg_replace('/[^a-zA-Z0-9\-\s_]/', '', $icon));
     }
 }

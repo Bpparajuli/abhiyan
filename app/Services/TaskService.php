@@ -6,11 +6,10 @@ use App\Models\Booking\Booking;
 use App\Models\Crm\Task;
 use App\Models\Crm\TaskAssignment;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class TaskService
 {
-    protected $notificationService;
+    protected NotificationService $notificationService;
 
     public function __construct(NotificationService $notificationService)
     {
@@ -19,6 +18,19 @@ class TaskService
 
     public function createTaskFromBooking(Booking $booking): void
     {
+        // Guard against duplicate auto-tasks when a booking is updated repeatedly.
+        if (Task::where('booking_id', $booking->id)->where('source', 'booking')->exists()) {
+            return;
+        }
+
+        $creatorId = auth()->id()
+            ?? $booking->created_by
+            ?? User::whereIn('role', ['super_admin', 'admin'])->value('id');
+
+        if (!$creatorId) {
+            return;
+        }
+
         $tasks = [
             [
                 'title' => 'Verify Customer Documents',
@@ -49,9 +61,10 @@ class TaskService
                 'description' => $taskData['description'],
                 'source' => 'booking',
                 'booking_id' => $booking->id,
+                'customer_id' => $booking->customer_id,
                 'priority' => $taskData['priority'],
-                'due_date' => now()->addDays($taskData['due_days']),
-                'created_by' => 1,
+                'due_date' => now()->addDays($taskData['due_days'])->toDateString(),
+                'created_by' => $creatorId,
                 'status' => 'pending',
             ]);
 
@@ -61,7 +74,7 @@ class TaskService
 
     public function assignTaskToRole(Task $task, string $role): void
     {
-        $users = User::where('role', $role)->get();
+        $users = User::where('role', $role)->where('status', 'active')->get();
 
         foreach ($users as $user) {
             $this->assignTask($task, $user->id);
@@ -89,14 +102,16 @@ class TaskService
 
     public function updateStatus(Task $task, string $status, ?int $userId = null): void
     {
-        $task->update(['status' => $status]);
+        $attributes = ['status' => $status];
 
         if ($status === 'completed') {
-            $task->update([
-                'completed_by' => $userId ?? auth()->id(),
-                'completed_at' => now(),
-            ]);
+            $attributes['completed_by'] = $userId ?? auth()->id();
+            $attributes['completed_at'] = now();
+        }
 
+        $task->update($attributes);
+
+        if ($status === 'completed') {
             $this->notificationService->sendTaskCompleted($task);
         }
 
@@ -114,7 +129,7 @@ class TaskService
         }
     }
 
-    public function getTaskStats($userId = null): array
+    public function getTaskStats(?int $userId = null): array
     {
         $query = Task::query();
 
@@ -122,18 +137,30 @@ class TaskService
             $query->assignedTo($userId);
         }
 
+        $today = now()->toDateString();
+
+        $row = (clone $query)
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress")
+            ->selectRaw("SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) as review")
+            ->selectRaw("SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed")
+            ->selectRaw("SUM(CASE WHEN due_date < ? AND status NOT IN ('completed', 'cancelled') THEN 1 ELSE 0 END) as overdue", [$today])
+            ->selectRaw("SUM(CASE WHEN due_date = ? AND status NOT IN ('completed', 'cancelled') THEN 1 ELSE 0 END) as due_today", [$today])
+            ->first();
+
         return [
-            'total' => (clone $query)->count(),
-            'pending' => (clone $query)->where('status', 'pending')->count(),
-            'in_progress' => (clone $query)->where('status', 'in_progress')->count(),
-            'review' => (clone $query)->where('status', 'review')->count(),
-            'completed' => (clone $query)->where('status', 'completed')->count(),
-            'overdue' => (clone $query)->overdue()->count(),
-            'due_today' => (clone $query)->dueToday()->count(),
+            'total' => (int) ($row->total ?? 0),
+            'pending' => (int) ($row->pending ?? 0),
+            'in_progress' => (int) ($row->in_progress ?? 0),
+            'review' => (int) ($row->review ?? 0),
+            'completed' => (int) ($row->completed ?? 0),
+            'overdue' => (int) ($row->overdue ?? 0),
+            'due_today' => (int) ($row->due_today ?? 0),
         ];
     }
 
-    public function getKanbanTasks($userId = null): array
+    public function getKanbanTasks(?int $userId = null): array
     {
         $query = Task::with(['assignments.user', 'creator']);
 

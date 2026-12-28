@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Crm\Task;
 use App\Models\Crm\UserNotification;
-use App\Services\TaskService;
 use App\Services\NotificationService;
-use Illuminate\Http\Request;
+use App\Services\TaskService;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    protected $taskService;
-    protected $notificationService;
+    protected TaskService $taskService;
+    protected NotificationService $notificationService;
 
     public function __construct(TaskService $taskService, NotificationService $notificationService)
     {
@@ -23,95 +23,104 @@ class DashboardController extends Controller
 
     public function index()
     {
-        $userId = auth()->id();
+        $userId = (int) auth()->id();
+        $today = now()->toDateString();
 
-        // ========== TASK STATISTICS ==========
+        $row = Task::assignedTo($userId)
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending")
+            ->selectRaw("SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) as in_progress")
+            ->selectRaw("SUM(CASE WHEN status = 'review' THEN 1 ELSE 0 END) as review")
+            ->selectRaw("SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed")
+            ->selectRaw("SUM(CASE WHEN due_date < ? AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as overdue", [$today])
+            ->selectRaw("SUM(CASE WHEN due_date = ? AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as due_today", [$today])
+            ->selectRaw("SUM(CASE WHEN priority = 'urgent' AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as p_urgent")
+            ->selectRaw("SUM(CASE WHEN priority = 'high' AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as p_high")
+            ->selectRaw("SUM(CASE WHEN priority = 'medium' AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as p_medium")
+            ->selectRaw("SUM(CASE WHEN priority = 'low' AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) as p_low")
+            ->first();
+
+        $total = (int) ($row->total ?? 0);
+        $completed = (int) ($row->completed ?? 0);
+
         $stats = [
-            'total' => Task::assignedTo($userId)->count(),
-            'pending' => Task::assignedTo($userId)->where('status', 'pending')->count(),
-            'in_progress' => Task::assignedTo($userId)->where('status', 'in_progress')->count(),
-            'review' => Task::assignedTo($userId)->where('status', 'review')->count(),
-            'completed' => Task::assignedTo($userId)->where('status', 'completed')->count(),
-            'overdue' => Task::assignedTo($userId)->whereDate('due_date', '<', now())
-                ->whereNotIn('status', ['completed', 'cancelled'])
-                ->count(),
-            'due_today' => Task::assignedTo($userId)->whereDate('due_date', now())
-                ->whereNotIn('status', ['completed', 'cancelled'])
-                ->count(),
-            'completion_rate' => 0,
+            'total' => $total,
+            'pending' => (int) ($row->pending ?? 0),
+            'in_progress' => (int) ($row->in_progress ?? 0),
+            'review' => (int) ($row->review ?? 0),
+            'completed' => $completed,
+            'overdue' => (int) ($row->overdue ?? 0),
+            'due_today' => (int) ($row->due_today ?? 0),
+            'completion_rate' => $total > 0 ? round(($completed / $total) * 100, 1) : 0,
         ];
 
-        // Calculate completion rate
-        if ($stats['total'] > 0) {
-            $stats['completion_rate'] = round(($stats['completed'] / $stats['total']) * 100, 1);
-        }
+        $priorityOrderSql = "CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 WHEN 'low' THEN 4 ELSE 5 END";
 
-        // ========== TASKS DUE TODAY ==========
         $dueTodayTasks = Task::assignedTo($userId)
             ->with(['creator', 'booking'])
-            ->whereDate('due_date', now())
+            ->whereDate('due_date', $today)
             ->whereNotIn('status', ['completed', 'cancelled'])
-            ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
+            ->orderByRaw($priorityOrderSql)
             ->orderBy('due_time')
             ->get();
 
-        // ========== OVERDUE TASKS ==========
         $overdueTasks = Task::assignedTo($userId)
             ->with(['creator', 'booking'])
-            ->whereDate('due_date', '<', now())
+            ->whereDate('due_date', '<', $today)
             ->whereNotIn('status', ['completed', 'cancelled'])
             ->orderBy('due_date')
             ->get();
 
-        // ========== UPCOMING TASKS (Next 7 days) ==========
         $upcomingTasks = Task::assignedTo($userId)
             ->with(['creator', 'booking'])
-            ->whereDate('due_date', '>', now())
-            ->whereDate('due_date', '<=', now()->addDays(7))
+            ->whereDate('due_date', '>', $today)
+            ->whereDate('due_date', '<=', now()->addDays(7)->toDateString())
             ->whereNotIn('status', ['completed', 'cancelled'])
             ->orderBy('due_date')
-            ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
+            ->orderByRaw($priorityOrderSql)
             ->limit(10)
             ->get();
 
-        // ========== RECENTLY COMPLETED TASKS ==========
         $recentCompletedTasks = Task::assignedTo($userId)
             ->with(['creator'])
             ->where('status', 'completed')
-            ->orderBy('completed_at', 'desc')
+            ->orderByDesc('completed_at')
             ->limit(5)
             ->get();
 
-        // ========== TASKS BY PRIORITY (for chart) ==========
         $tasksByPriority = [
-            'urgent' => Task::assignedTo($userId)->where('priority', 'urgent')->whereNotIn('status', ['completed', 'cancelled'])->count(),
-            'high' => Task::assignedTo($userId)->where('priority', 'high')->whereNotIn('status', ['completed', 'cancelled'])->count(),
-            'medium' => Task::assignedTo($userId)->where('priority', 'medium')->whereNotIn('status', ['completed', 'cancelled'])->count(),
-            'low' => Task::assignedTo($userId)->where('priority', 'low')->whereNotIn('status', ['completed', 'cancelled'])->count(),
+            'urgent' => (int) ($row->p_urgent ?? 0),
+            'high' => (int) ($row->p_high ?? 0),
+            'medium' => (int) ($row->p_medium ?? 0),
+            'low' => (int) ($row->p_low ?? 0),
         ];
 
-        // ========== WEEKLY TASK TREND ==========
+        $weekStart = now()->subDays(6)->startOfDay();
+        $weekTasks = Task::assignedTo($userId)
+            ->where(function ($q) use ($weekStart) {
+                $q->where('created_at', '>=', $weekStart)
+                    ->orWhere('completed_at', '>=', $weekStart);
+            })
+            ->get(['created_at', 'completed_at']);
+
         $weeklyTrend = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $completed = Task::assignedTo($userId)
-                ->whereDate('completed_at', $date)
-                ->count();
-            $created = Task::assignedTo($userId)
-                ->whereDate('created_at', $date)
-                ->count();
-
+            $dayStr = $date->toDateString();
             $weeklyTrend[] = [
                 'day' => $date->format('D'),
-                'completed' => $completed,
-                'created' => $created,
+                'completed' => $weekTasks
+                    ->filter(fn ($t) => $t->completed_at && Carbon::parse($t->completed_at)->toDateString() === $dayStr)
+                    ->count(),
+                'created' => $weekTasks
+                    ->filter(fn ($t) => $t->created_at && Carbon::parse($t->created_at)->toDateString() === $dayStr)
+                    ->count(),
             ];
         }
 
-        // ========== NOTIFICATIONS ==========
         $recentNotifications = UserNotification::with('notification')
             ->where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('created_at')
             ->limit(10)
             ->get();
 
@@ -119,7 +128,6 @@ class DashboardController extends Controller
             ->where('is_read', false)
             ->count();
 
-        // ========== QUICK STATS FOR CARDS ==========
         $quickStats = [
             ['label' => 'Total Tasks', 'value' => $stats['total'], 'color' => 'blue', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
             ['label' => 'Pending', 'value' => $stats['pending'], 'color' => 'yellow', 'icon' => 'M12 8v4l3 3M12 2a10 10 0 1010 10A10 10 0 0012 2z'],

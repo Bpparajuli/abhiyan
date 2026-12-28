@@ -19,6 +19,8 @@ class Task extends Model
         'description',
         'source',
         'booking_id',
+        'customer_id',
+        'lead_id',
         'priority',
         'status',
         'due_date',
@@ -51,6 +53,16 @@ class Task extends Model
     public function booking()
     {
         return $this->belongsTo(Booking::class, 'booking_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class);
     }
 
     public function assignments()

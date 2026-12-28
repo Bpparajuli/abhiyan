@@ -2,23 +2,21 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
 use App\Models\Booking\Booking;
+use App\Models\Crm\Customer;
+use App\Models\Crm\Lead;
 use App\Models\Crm\Task;
-use App\Models\Settings\StaffConfig;
 use App\Models\Travel\Hotel;
 use App\Models\Travel\Package;
+use App\Traits\HasRolesAndPermissions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasRolesAndPermissions;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes;
-    use HasRolesAndPermissions;
+    use HasFactory, Notifiable, SoftDeletes, HasRolesAndPermissions;
 
     protected $fillable = [
         'name',
@@ -43,30 +41,11 @@ class User extends Authenticatable
         'preferences' => 'array',
     ];
 
-    // Role check methods
-    public function isSuperAdmin(): bool
-    {
-        return $this->role === 'super_admin';
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->role === 'admin' || $this->isSuperAdmin();
-    }
-
-    public function isEditor(): bool
-    {
-        return $this->role === 'editor' || $this->isAdmin();
-    }
-
-    public function isStaff(): bool
-    {
-        return $this->role === 'staff';
-    }
-    // Add these methods to the User model
     public function tasksAssigned()
     {
-        return $this->belongsToMany(Task::class, 'task_assignments', 'user_id', 'task_id');
+        return $this->belongsToMany(Task::class, 'task_assignments', 'user_id', 'task_id')
+            ->withPivot('status', 'accepted_at', 'rejection_reason')
+            ->withTimestamps();
     }
 
     public function tasksCreated()
@@ -78,16 +57,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Booking::class, 'created_by');
     }
-    public function hasRole(string $role): bool
+
+    public function assignedCustomers()
     {
-        if ($this->isSuperAdmin()) return true;
-        return $this->role === $role;
+        return $this->hasMany(Customer::class, 'assigned_to');
     }
 
-    // Relationships (will be filled later)
-    public function staffConfig()
+    public function assignedLeads()
     {
-        return $this->hasOne(StaffConfig::class);
+        return $this->hasMany(Lead::class, 'assigned_to');
     }
 
     public function createdPackages()
@@ -100,8 +78,6 @@ class User extends Authenticatable
         return $this->hasMany(Hotel::class, 'created_by');
     }
 
-
-    // Helper method to get role badge color
     public function getRoleBadgeAttribute(): string
     {
         return match ($this->role) {

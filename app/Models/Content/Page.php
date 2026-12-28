@@ -38,14 +38,84 @@ class Page extends Model
         parent::boot();
 
         static::creating(function ($page) {
-            $page->slug = Str::slug($page->title);
+            $page->slug = static::uniqueSlug($page->slug ?: $page->title);
         });
 
         static::updating(function ($page) {
-            if ($page->isDirty('title')) {
-                $page->slug = Str::slug($page->title);
+            if ($page->isDirty('slug') && $page->slug) {
+                $page->slug = static::uniqueSlug($page->slug, $page->id);
+            } elseif ($page->isDirty('title') || empty($page->slug)) {
+                $page->slug = static::uniqueSlug($page->title, $page->id);
             }
         });
+    }
+
+    public static function uniqueSlug(string $source, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($source) ?: 'page';
+        $slug = $base;
+        $i = 1;
+
+        while (static::withTrashed()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . (++$i);
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Normalize legacy/string section definitions into structured sections.
+     */
+    public function getSectionsAttribute($value)
+    {
+        $sections = is_string($value) ? json_decode($value, true) : $value;
+
+        if (!is_array($sections)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($sections as $section) {
+            if (is_string($section)) {
+                $normalized[] = ['type' => $section];
+            } elseif (is_array($section)) {
+                if (empty($section['type'])) {
+                    $section['type'] = 'text';
+                }
+                $normalized[] = $section;
+            }
+        }
+
+        return $normalized;
+    }
+
+    public function setSectionsAttribute($value)
+    {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            $value = is_array($decoded) ? $decoded : [];
+        }
+
+        if (!is_array($value)) {
+            $value = [];
+        }
+
+        $normalized = [];
+        foreach ($value as $section) {
+            if (is_string($section)) {
+                $normalized[] = ['type' => $section];
+            } elseif (is_array($section)) {
+                if (empty($section['type'])) {
+                    $section['type'] = 'text';
+                }
+                $normalized[] = $section;
+            }
+        }
+
+        $this->attributes['sections'] = json_encode($normalized);
     }
 
     public function creator()

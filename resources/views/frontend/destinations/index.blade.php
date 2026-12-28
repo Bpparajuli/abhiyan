@@ -6,8 +6,8 @@
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4">
             <div class="mb-8">
-                <h1 class="text-3xl font-bold text-gray-900">Explore Destinations</h1>
-                <p class="text-gray-600 mt-2">Discover the places we travel to across Nepal and around the world.</p>
+                <h1 class="text-3xl font-bold text-gray-900">{{ content('destinations.index.title') }}</h1>
+                <p class="text-gray-600 mt-2">{{ content('destinations.index.subtitle') }}</p>
             </div>
 
             @if ($featured->isNotEmpty())

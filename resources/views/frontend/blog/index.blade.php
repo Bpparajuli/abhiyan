@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-gray-100 min-h-screen py-12">
         <div class="container mx-auto px-4">
-            <h1 class="text-3xl font-bold text-gray-900 mb-8">Travel Blog</h1>
+            <h1 class="text-3xl font-bold text-gray-900 mb-8">{{ content('blog.title') }}</h1>
 
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
                 <!-- Main Content -->

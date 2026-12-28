@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking\Booking;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BookingReportController extends Controller
@@ -15,50 +16,59 @@ class BookingReportController extends Controller
 
     public function index(Request $request)
     {
-        $query = Booking::with(['creator']);
+        $query = Booking::with(['creator', 'customer']);
 
-        if ($request->status) {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        if ($request->date_from) {
+        if ($request->filled('date_from')) {
             $query->whereDate('booking_date', '>=', $request->date_from);
         }
 
-        if ($request->date_to) {
+        if ($request->filled('date_to')) {
             $query->whereDate('booking_date', '<=', $request->date_to);
         }
 
-        $bookings = $query->orderBy('booking_date', 'desc')->paginate(30);
+        $bookings = $query->orderByDesc('booking_date')->paginate(30)->withQueryString();
 
-        // Summary statistics
+        $summaryRow = Booking::query()
+            ->selectRaw('COUNT(*) as total_bookings')
+            ->selectRaw("COALESCE(SUM(CASE WHEN status IN ('confirmed', 'completed') THEN total_amount ELSE 0 END), 0) as total_revenue")
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_bookings")
+            ->selectRaw("SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_bookings")
+            ->selectRaw("SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled_bookings")
+            ->first();
+
         $summary = [
-            'total_bookings' => Booking::count(),
-            'total_revenue' => Booking::where('status', 'confirmed')->sum('total_amount'),
-            'pending_bookings' => Booking::where('status', 'pending')->count(),
-            'completed_bookings' => Booking::where('status', 'completed')->count(),
-            'cancelled_bookings' => Booking::where('status', 'cancelled')->count(),
+            'total_bookings' => (int) ($summaryRow->total_bookings ?? 0),
+            'total_revenue' => (float) ($summaryRow->total_revenue ?? 0),
+            'pending_bookings' => (int) ($summaryRow->pending_bookings ?? 0),
+            'completed_bookings' => (int) ($summaryRow->completed_bookings ?? 0),
+            'cancelled_bookings' => (int) ($summaryRow->cancelled_bookings ?? 0),
         ];
 
-        // Monthly booking trend
-        $monthlyTrend = Booking::selectRaw('MONTH(booking_date) as month, COUNT(*) as count, SUM(total_amount) as revenue')
+        // Portable monthly aggregation across SQLite / MySQL / PostgreSQL.
+        $yearBookings = Booking::query()
             ->whereYear('booking_date', now()->year)
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get();
+            ->get(['booking_date', 'total_amount', 'items']);
 
-        $popularPackages = Booking::selectRaw('items, COUNT(*) as count')
+        $monthlyMap = [];
+        foreach ($yearBookings as $booking) {
+            $month = (int) Carbon::parse($booking->booking_date)->month;
+            if (!isset($monthlyMap[$month])) {
+                $monthlyMap[$month] = (object) ['month' => $month, 'count' => 0, 'revenue' => 0.0];
+            }
+            $monthlyMap[$month]->count++;
+            $monthlyMap[$month]->revenue += (float) $booking->total_amount;
+        }
+        ksort($monthlyMap);
+        $monthlyTrend = collect(array_values($monthlyMap));
+
+        $popularPackages = $yearBookings
             ->whereNotNull('items')
-            ->get()
-            ->flatMap(function ($booking) {
-                return collect($booking->items)->pluck('name');
-            })
-            ->groupBy(function ($item) {
-                return $item;
-            })
-            ->map(function ($group) {
-                return $group->count();
-            })
+            ->flatMap(fn ($booking) => collect($booking->items)->pluck('name')->filter())
+            ->countBy()
             ->sortDesc()
             ->take(5);
 
@@ -67,37 +77,56 @@ class BookingReportController extends Controller
 
     public function export(Request $request)
     {
-        // CSV export logic
-        $query = Booking::query();
+        $query = Booking::query()->orderBy('id');
 
-        if ($request->status) {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->get();
+        if ($request->filled('date_from')) {
+            $query->whereDate('booking_date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('booking_date', '<=', $request->date_to);
+        }
 
         $filename = 'bookings_report_' . date('Y-m-d') . '.csv';
 
-        $handle = fopen('php://temp', 'w+');
-        fputcsv($handle, ['Booking #', 'Customer', 'Email', 'Total', 'Status', 'Date']);
+        return response()->streamDownload(function () use ($query) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Booking #', 'Customer', 'Email', 'Currency', 'Total', 'Paid', 'Due', 'Status', 'Payment Status', 'Date']);
 
-        foreach ($bookings as $booking) {
-            fputcsv($handle, [
-                $booking->booking_number,
-                $booking->customer_name,
-                $booking->customer_email,
-                $booking->total_amount,
-                $booking->status,
-                $booking->booking_date->format('Y-m-d'),
-            ]);
+            $query->chunk(200, function ($bookings) use ($handle) {
+                foreach ($bookings as $booking) {
+                    fputcsv($handle, [
+                        $this->csvSafe($booking->booking_number),
+                        $this->csvSafe($booking->customer_name),
+                        $this->csvSafe($booking->customer_email),
+                        $this->csvSafe($booking->currency ?: 'USD'),
+                        $booking->total_amount,
+                        $booking->paid_amount,
+                        $booking->due_amount,
+                        $this->csvSafe($booking->status),
+                        $this->csvSafe($booking->payment_status),
+                        optional($booking->booking_date)->format('Y-m-d'),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    protected function csvSafe(?string $value): string
+    {
+        $value = (string) $value;
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
         }
 
-        rewind($handle);
-        $csv = stream_get_contents($handle);
-        fclose($handle);
-
-        return response($csv, 200)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
+        return $value;
     }
 }
