@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('type');
             $table->string('name');
+            $table->text('short_description')->nullable();
             $table->string('company_name')->nullable();
             $table->string('from_location');
             $table->string('to_location');
@@ -23,7 +24,9 @@ return new class extends Migration
             $table->json('departure_times')->nullable();
             $table->json('amenities')->nullable();
             $table->json('images')->nullable();
+            $table->string('featured_image')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->boolean('is_featured')->default(false);
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->nullable()->constrained('users');
             $table->softDeletes();

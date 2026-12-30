@@ -2,519 +2,968 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
-use App\Models\Travel\Package;
+use App\Models\Travel\GuideProfile;
 use App\Models\Travel\Hotel;
 use App\Models\Travel\Rental;
 use App\Models\Travel\Transport;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class TravelSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedPackages();
-        $this->seedHotels();
-        $this->seedRentals();
-        $this->seedTransports();
-        $this->SeedBooking();
-        $this->seedGuideProfiles();
+        $ownerId = User::whereIn('role', ['super_admin', 'admin'])->orderBy('id')->value('id')
+            ?? User::orderBy('id')->value('id')
+            ?? 1;
+
+        $this->seedHotels($ownerId);
+        $this->seedTransports($ownerId);
+        $this->seedRentals($ownerId);
+        $this->seedGuideProfiles($ownerId);
     }
 
-    /* ================= PACKAGES ================= */
-    private function seedPackages()
+    /* ================= HOTELS (Verified Real Nepal Properties) ================= */
+    private function seedHotels(int $ownerId): void
     {
-        $packages = [];
-
-        for ($i = 1; $i <= 20; $i++) {
-
-            $packages[] = [
-                'name' => 'Package ' . $i,
-                'slug' => Str::slug('Package ' . $i),
-                'short_description' => 'Short description ' . $i,
-                'full_description' => 'Full description for package ' . $i,
-                'destination' => 'Destination ' . $i,
-                'duration_days' => rand(3, 15),
-                'duration_nights' => rand(2, 14),
-                'price' => rand(500, 3000),
-                'discount_price' => rand(300, 2500),
-                'featured_image' => 'packages/default.jpg',
-                'gallery_images' => json_encode([
-                    'gallery1.jpg',
-                    'gallery2.jpg'
-                ]),
-                'itinerary' => json_encode([
-                    [
-                        'day' => 1,
-                        'title' => 'Arrival',
-                        'description' => 'Arrival description',
-                    ]
-                ]),
-                'inclusions' => json_encode([
-                    'Hotel',
-                    'Guide',
-                    'Transport'
-                ]),
-                'exclusions' => json_encode([
-                    'Flights',
-                    'Insurance'
-                ]),
-                'is_featured' => rand(0, 1),
-                'is_active' => true,
-                'max_group_size' => rand(5, 20),
-                'min_group_size' => 1,
-                'difficulty_level' => ['Easy', 'Moderate', 'Hard'][rand(0, 2)],
-                'best_season' => json_encode([
-                    'Spring',
-                    'Autumn'
-                ]),
-                'created_by' => 1,
-                'updated_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        Package::insert($packages);
-    }
-
-    /* ================= HOTELS ================= */
-    private function seedHotels()
-    {
-        $hotels = [];
-
-        for ($i = 1; $i <= 20; $i++) {
-
-            $name = 'Hotel ' . $i;
-
-            $hotels[] = [
-                'name' => $name,
-                'slug' => Str::slug($name),
-                'address' => 'Street ' . $i,
+        $hotels = [
+            // Kathmandu
+            [
+                'name' => "The Dwarika's Hotel",
+                'address' => 'Shivalaya Marg, Battisputali',
                 'city' => 'Kathmandu',
                 'country' => 'Nepal',
                 'zip_code' => '44600',
-                'latitude' => 27.7172,
-                'longitude' => 85.3240,
-                'star_rating' => rand(1, 5),
-                'description' => 'Hotel description ' . $i,
-
-                'amenities' => json_encode([
-                    'WiFi',
-                    'Restaurant',
-                    'Parking'
-                ]),
-
-                'room_types' => json_encode([
-                    'Standard',
-                    'Deluxe',
-                    'Suite'
-                ]),
-
-                'images' => json_encode([
-                    'hotel1.jpg',
-                    'hotel2.jpg'
-                ]),
-
-                'featured_image' => 'hotels/default.jpg',
-
-                'base_price_per_night' => rand(50, 500),
-                'peak_season_price' => rand(100, 700),
-
-                'peak_season_dates' => json_encode([
-                    'Oct-Nov',
-                    'Mar-Apr'
-                ]),
-
-                'is_active' => true,
-                'is_featured' => rand(0, 1),
-
-                'created_by' => 1,
-                'updated_by' => 1,
-
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        Hotel::insert($hotels);
-    }
-    /* ================= RENTALS ================= */
-    private function seedRentals()
-    {
-        $rentals = [];
-
-        $types = ['car', 'bike', 'scooter'];
-
-        for ($i = 1; $i <= 20; $i++) {
-
-            $type = $types[array_rand($types)];
-
-            $rentals[] = [
-                'type' => $type,
-                'name' => ucfirst($type) . ' ' . $i,
-                'brand' => 'Toyota',
-                'model' => 'Model ' . $i,
-                'year' => rand(2018, 2025),
-
-                'location' => 'Kathmandu',
-                'pickup_address' => 'Thamel',
-
-                'price_per_day' => rand(20, 150),
-                'price_per_week' => rand(100, 700),
-
-                'security_deposit' => rand(50, 500),
-
-                'features' => json_encode([
-                    'AC',
-                    'GPS',
-                    'Bluetooth'
-                ]),
-
-                'images' => json_encode([
-                    'rental1.jpg'
-                ]),
-
-                'is_available' => true,
-                'quantity_available' => rand(1, 10),
-
-                'terms_conditions' => 'Valid driving license required.',
-
-                'created_by' => 1,
-                'updated_by' => 1,
-
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        Rental::insert($rentals);
-    }
-
-    /* ================= TRANSPORT ================= */
-    private function seedTransports()
-    {
-        $transports = [];
-
-        $vehicles = [
-
-            // Tourist Buses
-            [
-                'type' => 'bus',
-                'name' => 'Deluxe Tourist Bus',
-                'company_name' => 'Himalayan Travels',
-                'capacity' => 40,
-                'price_per_person' => 15,
-                'private_price' => 250,
+                'latitude' => 27.70490000,
+                'longitude' => 85.34420000,
+                'star_rating' => 5,
+                'description' => "An architectural sanctuary crafted from rescued historic Newari woodwork and hand-laid terracotta brickwork, celebrating centuries of Kathmandu Valley heritage alongside serene courtyards, Ayurvedic spa rituals, and Nepali fine dining.",
+                'amenities' => ['WiFi', 'Outdoor Pool', 'Ayurvedic Spa', 'Fine Dining Restaurant', 'Courtyard Garden', 'Airport Transfer', 'Library'],
+                'room_types' => ['Heritage Deluxe', 'Junior Suite', 'Executive Suite', 'Royal Suite'],
+                'images' => ['media/newari-houses.jpg', 'media/patan-wide.jpg', 'media/hotel-room.jpg'],
+                'featured_image' => 'media/newari-houses.jpg',
+                'base_price_per_night' => 380.00,
+                'peak_season_price' => 480.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => true,
             ],
             [
-                'type' => 'bus',
-                'name' => 'Luxury Sofa Bus',
-                'company_name' => 'Mountain Express',
-                'capacity' => 35,
-                'price_per_person' => 25,
-                'private_price' => 400,
+                'name' => 'Kathmandu Marriott Hotel',
+                'address' => 'Manaslu Marg, Naxal',
+                'city' => 'Kathmandu',
+                'country' => 'Nepal',
+                'zip_code' => '44600',
+                'latitude' => 27.71150000,
+                'longitude' => 85.32470000,
+                'star_rating' => 5,
+                'description' => 'Contemporary five-star comfort in central Naxal, steps from Narayanhiti Palace Museum and convenient to Durbar Marg. Ideal for business travelers, pre-trek briefings, and luxury valley stays.',
+                'amenities' => ['WiFi', 'Heated Pool', 'Fitness Center', 'Full-Service Spa', 'Executive Lounge', 'Multiple Restaurants', 'Conference Halls'],
+                'room_types' => ['Deluxe Room', 'M Club Room', 'Executive Suite', 'Presidential Suite'],
+                'images' => ['media/hotel-resort.jpg', 'media/ktm-night.jpg', 'media/hotel-room.jpg'],
+                'featured_image' => 'media/hotel-resort.jpg',
+                'base_price_per_night' => 210.00,
+                'peak_season_price' => 290.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Hyatt Regency Kathmandu',
+                'address' => 'Taragaon, Boudha',
+                'city' => 'Kathmandu',
+                'country' => 'Nepal',
+                'zip_code' => '44601',
+                'latitude' => 27.72150000,
+                'longitude' => 85.35630000,
+                'star_rating' => 5,
+                'description' => 'Set across 37 acres of landscaped gardens beside the UNESCO-listed Boudhanath Stupa, blending traditional Newari architecture with resort-scale pools, tennis courts, and tranquil walking paths.',
+                'amenities' => ['WiFi', 'Resort Pool', 'Tennis Courts', 'Club Oasis Spa', 'Jogging Track', 'Italian & Nepali Dining', 'Free Parking'],
+                'room_types' => ['Regency King', 'Stupa View Room', 'Regency Club', 'Regency Suite'],
+                'images' => ['media/boudha-drone.jpg', 'media/boudha.jpg', 'media/hotel-villa.jpg'],
+                'featured_image' => 'media/boudha-drone.jpg',
+                'base_price_per_night' => 220.00,
+                'peak_season_price' => 310.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Kathmandu Guest House',
+                'address' => 'Thamel Marg, Thamel',
+                'city' => 'Kathmandu',
+                'country' => 'Nepal',
+                'zip_code' => '44600',
+                'latitude' => 27.71530000,
+                'longitude' => 85.31120000,
+                'star_rating' => 3,
+                'description' => 'Established in 1967, this historic Rana-era manor anchors Thamel with its leafy courtyard garden, museum gallery, and warm heritage atmosphere favored by trekkers and mountaineers for decades.',
+                'amenities' => ['WiFi', 'Garden Courtyard', 'Cafe & Restaurant', 'Luggage Storage', 'Travel Desk', 'Airport Shuttle'],
+                'room_types' => ['Heritage Standard', 'Deluxe Garden View', 'Walk of Fame Suite'],
+                'images' => ['media/ktm-durbar.jpg', 'media/pimbahal.jpg', 'media/hotel-room.jpg'],
+                'featured_image' => 'media/ktm-durbar.jpg',
+                'base_price_per_night' => 65.00,
+                'peak_season_price' => 95.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-May'],
+                'is_featured' => false,
             ],
 
-            // Hiace
+            // Pokhara
+            [
+                'name' => 'The Pavilions Himalayas',
+                'address' => 'Chisapani, Bhadaure Tamagi',
+                'city' => 'Pokhara',
+                'country' => 'Nepal',
+                'zip_code' => '33700',
+                'latitude' => 28.22110000,
+                'longitude' => 83.89650000,
+                'star_rating' => 5,
+                'description' => 'An eco-conscious luxury villa retreat set on an organic valley farm outside Pokhara, featuring spring-fed pools, solar energy, farm-to-table cuisine, and quiet views toward the Annapurna foothills.',
+                'amenities' => ['WiFi', 'Spring-Fed Pool', 'Organic Farm Dining', 'Spa & Sauna', 'Yoga Pavilion', 'Private Villas', 'Guided Village Walks'],
+                'room_types' => ['Classic Villa', 'Grand Villa', 'Chalet Villa'],
+                'images' => ['media/hotel-villa.jpg', 'media/annapurna-glow.jpg', 'media/hotel-pool.jpg'],
+                'featured_image' => 'media/hotel-villa.jpg',
+                'base_price_per_night' => 340.00,
+                'peak_season_price' => 440.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Tiger Mountain Pokhara Lodge',
+                'address' => 'Kalikastan, Thulakot',
+                'city' => 'Pokhara',
+                'country' => 'Nepal',
+                'zip_code' => '33700',
+                'latitude' => 28.18060000,
+                'longitude' => 84.07250000,
+                'star_rating' => 5,
+                'description' => 'A tranquil stone-cottage ridge lodge perched 1,000 feet above the Pokhara Valley with uninterrupted panoramas of Machhapuchhre, Annapurna, and Dhaulagiri, renowned for responsible tourism and guided ridge walks.',
+                'amenities' => ['WiFi', 'Infinity Pool', 'Mountain Terrace', 'Guided Day Walks', 'Library', 'Organic Kitchen', 'Birdwatching'],
+                'room_types' => ['Ridge Cottage', 'Mountain View Room'],
+                'images' => ['media/hotel-terrace.jpg', 'media/fishtail-bloom.jpg', 'media/mardi-lodge.jpg'],
+                'featured_image' => 'media/hotel-terrace.jpg',
+                'base_price_per_night' => 310.00,
+                'peak_season_price' => 410.00,
+                'peak_season_dates' => ['Oct-Nov', 'Feb-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Sarangkot Mountain Lodge',
+                'address' => 'Sarangkot',
+                'city' => 'Pokhara',
+                'country' => 'Nepal',
+                'zip_code' => '33700',
+                'latitude' => 28.24390000,
+                'longitude' => 83.94860000,
+                'star_rating' => 5,
+                'description' => 'Positioned along the famed Sarangkot sunrise ridge overlooking Phewa Lake and the Annapurna massif, pairing minimalist mountain-facing suites with a panoramic rooftop infinity pool.',
+                'amenities' => ['WiFi', 'Rooftop Infinity Pool', 'Sunrise Terrace', 'Spa', 'Restaurant & Bar', 'Parking'],
+                'room_types' => ['Deluxe Mountain View', 'Junior Suite', 'Panoramic Suite'],
+                'images' => ['media/fishtail.jpg', 'media/pokhara-dawn.jpg', 'media/sarangkot.jpg'],
+                'featured_image' => 'media/fishtail.jpg',
+                'base_price_per_night' => 220.00,
+                'peak_season_price' => 300.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => false,
+            ],
+
+            // Chitwan
+            [
+                'name' => 'Meghauli Serai, A Taj Safari Lodge',
+                'address' => 'Meghauli, West Chitwan',
+                'city' => 'Chitwan',
+                'country' => 'Nepal',
+                'zip_code' => '44200',
+                'latitude' => 27.58190000,
+                'longitude' => 84.22250000,
+                'star_rating' => 5,
+                'description' => 'A riverfront Taj Safari sanctuary directly across the Rapti River from Chitwan National Park, pairing Tharu-inspired architecture with naturalist-led jeep safaris, river canoeing, and private plunge-pool villas.',
+                'amenities' => ['WiFi', 'Infinity Pool', 'Naturalist Safaris', 'Canoe Trips', 'Jiva Spa', 'Riverside Dining', 'Cultural Performances'],
+                'room_types' => ['Meghauli Room', 'Rapti Villa with Plunge Pool', 'Presidential Suite'],
+                'images' => ['media/hotel-villa.jpg', 'media/rhino-water.jpg', 'media/ele-grass.jpg'],
+                'featured_image' => 'media/hotel-villa.jpg',
+                'base_price_per_night' => 420.00,
+                'peak_season_price' => 560.00,
+                'peak_season_dates' => ['Oct-Nov', 'Feb-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Barahi Jungle Lodge',
+                'address' => 'Andhauli, Meghauli',
+                'city' => 'Chitwan',
+                'country' => 'Nepal',
+                'zip_code' => '44200',
+                'latitude' => 27.57440000,
+                'longitude' => 84.23670000,
+                'star_rating' => 5,
+                'description' => 'Eco-certified riverfront cottages spanning 12 hectares of western Chitwan grasslands overlooking the Rapti River, offering intimate wildlife viewing with minimal environmental footprint.',
+                'amenities' => ['WiFi', 'Riverfront Pool', 'Jeep Safari', 'Walking Safari', 'Boat Excursion', 'Spa', 'Tharu Dining'],
+                'room_types' => ['Deluxe Boutique Cottage', 'Family Cottage', 'Suite with Plunge Pool'],
+                'images' => ['media/hotel-resort.jpg', 'media/rhino-pair.jpg', 'media/chitwan-ele.jpg'],
+                'featured_image' => 'media/hotel-resort.jpg',
+                'base_price_per_night' => 260.00,
+                'peak_season_price' => 350.00,
+                'peak_season_dates' => ['Oct-Nov', 'Feb-Apr'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Kasara Resort',
+                'address' => 'Patihani, Bharatpur',
+                'city' => 'Chitwan',
+                'country' => 'Nepal',
+                'zip_code' => '44200',
+                'latitude' => 27.57780000,
+                'longitude' => 84.35140000,
+                'star_rating' => 4,
+                'description' => 'An architectural sanctuary of natural timber, glass, and water courtyards bordering Chitwan National Park, blending modern minimalism with authentic Terai jungle expeditions.',
+                'amenities' => ['WiFi', 'Lap Pool', 'Garden Spa', 'Restaurant & Bar', 'Safari Desk', 'Bicycle Rental'],
+                'room_types' => ['Deluxe Courtyard Villa', 'Family Villa', 'Luxury Pool Villa'],
+                'images' => ['media/hotel-terrace.jpg', 'media/rhino-safari.jpg', 'media/hotel-pool.jpg'],
+                'featured_image' => 'media/hotel-terrace.jpg',
+                'base_price_per_night' => 185.00,
+                'peak_season_price' => 255.00,
+                'peak_season_dates' => ['Oct-Nov', 'Mar-Apr'],
+                'is_featured' => false,
+            ],
+
+            // Everest / Khumbu
+            [
+                'name' => 'Hotel Everest View',
+                'address' => 'Shyangboche Ridge, 3,880m, Sagarmatha National Park',
+                'city' => 'Namche Bazaar',
+                'country' => 'Nepal',
+                'zip_code' => '56002',
+                'latitude' => 27.81690000,
+                'longitude' => 86.71560000,
+                'star_rating' => 4,
+                'description' => 'Opened in 1971 and listed by Guinness World Records as the highest-placed hotel on earth at 3,880 meters, framing Mount Everest, Ama Dablam, and Thamserku straight from every window and terrace.',
+                'amenities' => ['WiFi', 'Mount Everest Terrace', 'Heated Rooms', 'Restaurant & Bar', 'Oxygen Support', 'Helicopter Pad'],
+                'room_types' => ['Standard Twin (Everest View)', 'Deluxe Oxygenated Room'],
+                'images' => ['media/everest.jpg', 'media/ama-dablam.jpg', 'media/lodge-window.jpg'],
+                'featured_image' => 'media/everest.jpg',
+                'base_price_per_night' => 290.00,
+                'peak_season_price' => 380.00,
+                'peak_season_dates' => ['Oct-Nov', 'Apr-May'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Mountain Lodges of Nepal – Namche',
+                'address' => 'Namche Marg, Namche Bazaar, Khumbu',
+                'city' => 'Namche Bazaar',
+                'country' => 'Nepal',
+                'zip_code' => '56002',
+                'latitude' => 27.80690000,
+                'longitude' => 86.71400000,
+                'star_rating' => 4,
+                'description' => 'Warm stone-and-timber luxury trekking lodge nestled in the heart of Sherpa trading town Namche Bazaar (3,440m), offering electric blankets, hearty meals, and panoramic Kongde Ri vistas.',
+                'amenities' => ['WiFi', 'Heated Dining Room', 'Electric Blankets', 'En-suite Hot Showers', 'Bakery & Lounge', 'Charging Stations'],
+                'room_types' => ['Standard Lodge Room', 'Mountain View Twin'],
+                'images' => ['media/mardi-lodge.jpg', 'media/himal-lodge.jpg', 'media/everest.jpg'],
+                'featured_image' => 'media/mardi-lodge.jpg',
+                'base_price_per_night' => 210.00,
+                'peak_season_price' => 280.00,
+                'peak_season_dates' => ['Oct-Nov', 'Apr-May'],
+                'is_featured' => false,
+            ],
+
+            // Nagarkot & Lumbini
+            [
+                'name' => 'Club Himalaya, by ACE Hotels',
+                'address' => 'Nagarkot Hill',
+                'city' => 'Nagarkot',
+                'country' => 'Nepal',
+                'zip_code' => '44812',
+                'latitude' => 27.71760000,
+                'longitude' => 85.52080000,
+                'star_rating' => 4,
+                'description' => 'Set on one of the highest ridges around the Kathmandu Valley at 2,175 meters, featuring private balconies facing the Langtang and Jugal Himalayan ranges for iconic golden-hour sunrises.',
+                'amenities' => ['WiFi', 'Heated Indoor Pool', 'Helipad Observatory', 'Sauna & Jacuzzi', 'Restaurant & Bar', 'Conference Space'],
+                'room_types' => ['Deluxe Mountain View', 'Executive Suite'],
+                'images' => ['media/temple-mtn.jpg', 'media/himal-clouds.jpg', 'media/hotel-terrace.jpg'],
+                'featured_image' => 'media/temple-mtn.jpg',
+                'base_price_per_night' => 135.00,
+                'peak_season_price' => 195.00,
+                'peak_season_dates' => ['Oct-Nov', 'Feb-Apr'],
+                'is_featured' => false,
+            ],
+            [
+                'name' => 'Lumbini Hokke Hotel',
+                'address' => 'Sacred Garden Road, Lumbini Development Zone',
+                'city' => 'Lumbini',
+                'country' => 'Nepal',
+                'zip_code' => '32900',
+                'latitude' => 27.47060000,
+                'longitude' => 83.27570000,
+                'star_rating' => 4,
+                'description' => 'A serene Japanese-managed sanctuary located inside the Lumbini Sacred Garden zone within walking distance of Maya Devi Temple, celebrated for quiet reflection, spotless rooms, and traditional soaking baths.',
+                'amenities' => ['WiFi', 'Japanese Soaking Bath', 'Vegetarian & Japanese Dining', 'Meditation Garden', 'Bicycle Rental', 'Free Parking'],
+                'room_types' => ['Western Twin Room', 'Japanese Tatami Room', 'Suite'],
+                'images' => ['media/boudha.jpg', 'media/lumbini.jpg', 'media/hotel-room.jpg'],
+                'featured_image' => 'media/boudha.jpg',
+                'base_price_per_night' => 115.00,
+                'peak_season_price' => 160.00,
+                'peak_season_dates' => ['Oct-Mar'],
+                'is_featured' => false,
+            ],
+        ];
+
+        foreach ($hotels as $item) {
+            $slug = Str::slug($item['name']);
+            Hotel::updateOrCreate(
+                ['slug' => $slug],
+                array_merge($item, [
+                    'is_active' => true,
+                    'created_by' => $ownerId,
+                    'updated_by' => $ownerId,
+                ])
+            );
+        }
+    }
+
+    /* ================= TRANSPORTS (Verified Real Nepal Routes) ================= */
+    private function seedTransports(int $ownerId): void
+    {
+        $routes = [
+            [
+                'type' => 'bus',
+                'name' => 'Luxury Sofa Tourist Bus — Kathmandu to Pokhara',
+                'short_description' => 'Reclining 2+1 sofa seating along the Prithvi Highway with Trishuli River vistas and scheduled tea stops.',
+                'company_name' => 'Abhiyan Fleet Partners',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Pokhara',
+                'distance_km' => 200,
+                'duration_hours' => 8,
+                'price_per_person' => 25.00,
+                'private_price' => 420.00,
+                'capacity' => 30,
+                'departure_times' => ['7:00 AM', '7:30 AM'],
+                'amenities' => ['AC', '2+1 Sofa Recliner', 'USB Charging', 'Bottled Water', 'WiFi', 'Rest Stops'],
+                'featured_image' => 'media/car-highway.jpg',
+                'images' => ['media/car-highway.jpg', 'media/phewa-lake.jpg'],
+                'is_featured' => true,
+            ],
             [
                 'type' => 'van',
-                'name' => 'Toyota Hiace',
-                'company_name' => 'Nepal Hiace Service',
-                'capacity' => 14,
-                'price_per_person' => 20,
-                'private_price' => 180,
+                'name' => 'Private Toyota Hiace — Kathmandu to Pokhara',
+                'short_description' => 'Door-to-door air-conditioned van charter for families and trekking groups with flexible photo stops.',
+                'company_name' => 'Abhiyan Private Transfers',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Pokhara',
+                'distance_km' => 200,
+                'duration_hours' => 6,
+                'price_per_person' => 22.00,
+                'private_price' => 180.00,
+                'capacity' => 13,
+                'departure_times' => ['6:00 AM', '8:00 AM', '12:00 PM'],
+                'amenities' => ['AC', 'Door-to-Door Pickup', 'Luggage Rack', 'Bottled Water', 'Experienced Highway Driver'],
+                'featured_image' => 'media/scorpio-green.jpg',
+                'images' => ['media/scorpio-green.jpg', 'media/valley-green.jpg'],
+                'is_featured' => true,
             ],
-
-            // Micro
             [
-                'type' => 'micro',
-                'name' => 'Mahindra Micro',
-                'company_name' => 'City Shuttle Nepal',
-                'capacity' => 18,
-                'price_per_person' => 10,
-                'private_price' => 120,
+                'type' => 'bus',
+                'name' => 'Deluxe Tourist Bus — Pokhara to Kathmandu',
+                'short_description' => 'Daily morning return coach from Tourist Bus Park Pokhara to Sorhakhutte / Kantipath Kathmandu.',
+                'company_name' => 'Abhiyan Fleet Partners',
+                'from_location' => 'Pokhara',
+                'to_location' => 'Kathmandu',
+                'distance_km' => 200,
+                'duration_hours' => 8,
+                'price_per_person' => 16.00,
+                'private_price' => 280.00,
+                'capacity' => 35,
+                'departure_times' => ['7:00 AM', '7:30 AM'],
+                'amenities' => ['AC', 'Reclining Seats', 'Bottled Water', 'Lunch Stop'],
+                'featured_image' => 'media/phewa-lake.jpg',
+                'images' => ['media/phewa-lake.jpg', 'media/car-highway.jpg'],
+                'is_featured' => false,
             ],
-
-            // Jeep / Scorpio
+            [
+                'type' => 'bus',
+                'name' => 'Tourist AC Bus — Kathmandu to Chitwan (Sauraha)',
+                'short_description' => 'Scenic highway ride descending from Kathmandu Valley into the lush subtropical Terai plains.',
+                'company_name' => 'Abhiyan Fleet Partners',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Chitwan',
+                'distance_km' => 170,
+                'duration_hours' => 6,
+                'price_per_person' => 15.00,
+                'private_price' => 260.00,
+                'capacity' => 35,
+                'departure_times' => ['7:00 AM'],
+                'amenities' => ['AC', 'Reclining Seats', 'Bottled Water', 'Sauraha Drop-off'],
+                'featured_image' => 'media/valley-green.jpg',
+                'images' => ['media/valley-green.jpg', 'media/rhino-water.jpg'],
+                'is_featured' => false,
+            ],
             [
                 'type' => 'jeep',
-                'name' => 'Mahindra Scorpio',
-                'company_name' => 'Adventure Jeep Tours',
-                'capacity' => 7,
-                'price_per_person' => 35,
-                'private_price' => 150,
-            ],
-            [
-                'type' => 'jeep',
-                'name' => '4WD Mountain Jeep',
-                'company_name' => 'Offroad Nepal',
+                'name' => 'Private Mahindra Scorpio 4WD — Kathmandu to Chitwan',
+                'short_description' => 'Direct hotel-to-lodge transfer in a spacious 4WD SUV with optional riverfront lunch stop.',
+                'company_name' => 'Abhiyan Private Transfers',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Chitwan',
+                'distance_km' => 170,
+                'duration_hours' => 5,
+                'price_per_person' => 28.00,
+                'private_price' => 155.00,
                 'capacity' => 6,
-                'price_per_person' => 40,
-                'private_price' => 180,
-            ],
-
-            // Cars
-            [
-                'type' => 'car',
-                'name' => 'Toyota Corolla',
-                'company_name' => 'Kathmandu Car Rental',
-                'capacity' => 4,
-                'price_per_person' => 25,
-                'private_price' => 90,
+                'departure_times' => ['7:00 AM', '9:00 AM', '1:00 PM'],
+                'amenities' => ['AC', '4WD Capability', 'Hotel Pickup & Drop', 'USB Charging'],
+                'featured_image' => 'media/scorpio-green.jpg',
+                'images' => ['media/scorpio-green.jpg', 'media/chitwan-ele.jpg'],
+                'is_featured' => true,
             ],
             [
-                'type' => 'car',
-                'name' => 'Hyundai Creta',
-                'company_name' => 'Premium Ride Nepal',
+                'type' => 'bus',
+                'name' => 'Deluxe Tourist Coach — Kathmandu to Lumbini',
+                'short_description' => 'Comfortable overland transfer to the UNESCO birthplace of Lord Buddha via Narayanghat and Butwal.',
+                'company_name' => 'Abhiyan Fleet Partners',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Lumbini',
+                'distance_km' => 260,
+                'duration_hours' => 9,
+                'price_per_person' => 20.00,
+                'private_price' => 380.00,
+                'capacity' => 35,
+                'departure_times' => ['7:00 AM', '7:30 PM'],
+                'amenities' => ['AC', 'Semi-Sleeper Seats', 'Charging Port', 'Blanket on Night Coach'],
+                'featured_image' => 'media/car-highway.jpg',
+                'images' => ['media/car-highway.jpg', 'media/boudha.jpg'],
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'van',
+                'name' => 'Private Toyota Hiace — Kathmandu to Lumbini',
+                'short_description' => 'Private air-conditioned group transfer straight from Kathmandu to Sacred Garden hotels in Lumbini.',
+                'company_name' => 'Abhiyan Private Transfers',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Lumbini',
+                'distance_km' => 260,
+                'duration_hours' => 8,
+                'price_per_person' => 30.00,
+                'private_price' => 260.00,
+                'capacity' => 13,
+                'departure_times' => ['6:00 AM', '7:30 AM'],
+                'amenities' => ['AC', 'Door-to-Door', 'Flexible Breaks', 'Large Luggage Bay'],
+                'featured_image' => 'media/boudha.jpg',
+                'images' => ['media/boudha.jpg', 'media/car-highway.jpg'],
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'bus',
+                'name' => 'Tourist Coach — Pokhara to Chitwan (Sauraha)',
+                'short_description' => 'Direct morning link between lakeside mountains and Chitwan National Park safari lodges.',
+                'company_name' => 'Abhiyan Fleet Partners',
+                'from_location' => 'Pokhara',
+                'to_location' => 'Chitwan',
+                'distance_km' => 145,
+                'duration_hours' => 5,
+                'price_per_person' => 14.00,
+                'private_price' => 210.00,
+                'capacity' => 35,
+                'departure_times' => ['7:30 AM'],
+                'amenities' => ['AC', 'Reclining Seats', 'Bottled Water'],
+                'featured_image' => 'media/phewa-boats.jpg',
+                'images' => ['media/phewa-boats.jpg', 'media/rhino-pair.jpg'],
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'jeep',
+                'name' => 'Private SUV — Pokhara to Lumbini',
+                'short_description' => 'Smooth Siddhartha Highway descent via Tansen hills connecting Pokhara to Lumbini Sacred Garden.',
+                'company_name' => 'Abhiyan Private Transfers',
+                'from_location' => 'Pokhara',
+                'to_location' => 'Lumbini',
+                'distance_km' => 160,
+                'duration_hours' => 5,
+                'price_per_person' => 26.00,
+                'private_price' => 145.00,
                 'capacity' => 5,
-                'price_per_person' => 30,
-                'private_price' => 110,
+                'departure_times' => ['7:00 AM', '9:00 AM', '12:00 PM'],
+                'amenities' => ['AC', 'Hotel Pickup & Drop', 'Scenic Tansen View Stop'],
+                'featured_image' => 'media/scorpio-green.jpg',
+                'images' => ['media/scorpio-green.jpg', 'media/lumbini.jpg'],
+                'is_featured' => false,
             ],
-
-            // Coaster
             [
-                'type' => 'coaster',
-                'name' => 'Toyota Coaster',
-                'company_name' => 'Group Travel Nepal',
-                'capacity' => 25,
-                'price_per_person' => 18,
-                'private_price' => 280,
+                'type' => 'jeep',
+                'name' => '4WD Mountain Jeep — Pokhara to Jomsom (Mustang)',
+                'short_description' => 'High-clearance 4WD mountain transfer ascending the Kali Gandaki Gorge past Rupse Waterfall to Jomsom.',
+                'company_name' => 'Abhiyan High-Altitude Transport',
+                'from_location' => 'Pokhara',
+                'to_location' => 'Jomsom',
+                'distance_km' => 160,
+                'duration_hours' => 8,
+                'price_per_person' => 38.00,
+                'private_price' => 240.00,
+                'capacity' => 6,
+                'departure_times' => ['6:00 AM', '7:00 AM'],
+                'amenities' => ['4WD Off-Road', 'Roof Luggage Carrier', 'Mountain Specialist Driver', 'First Aid Kit'],
+                'featured_image' => 'media/scorpio-road.jpg',
+                'images' => ['media/scorpio-road.jpg', 'media/canyon-river.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'van',
+                'name' => 'Lukla Flight Shuttle (Hiace) — Kathmandu to Ramechhap',
+                'short_description' => 'Timed pre-dawn shuttle connecting Kathmandu hotels to Manthali Airport for peak-season Lukla flights.',
+                'company_name' => 'Abhiyan Everest Operations',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Ramechhap',
+                'distance_km' => 132,
+                'duration_hours' => 5,
+                'price_per_person' => 25.00,
+                'private_price' => 160.00,
+                'capacity' => 12,
+                'departure_times' => ['1:30 AM', '2:00 AM', '2:30 AM'],
+                'amenities' => ['AC', 'Early Hotel Pickup', 'Luggage Compartment', 'Direct Airport Drop'],
+                'featured_image' => 'media/lukla.jpg',
+                'images' => ['media/lukla.jpg', 'media/heli-guests.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'car',
+                'name' => 'Private Sedan — Kathmandu to Nagarkot Sunrise Transfer',
+                'short_description' => 'Direct hillside transfer for sunrise viewpoints, panoramic hotel stays, or Nagarkot–Changu Narayan hikes.',
+                'company_name' => 'Abhiyan Private Transfers',
+                'from_location' => 'Kathmandu',
+                'to_location' => 'Nagarkot',
+                'distance_km' => 32,
+                'duration_hours' => 2,
+                'price_per_person' => 15.00,
+                'private_price' => 45.00,
+                'capacity' => 4,
+                'departure_times' => ['4:30 AM', '10:00 AM', '3:00 PM'],
+                'amenities' => ['AC', 'Door-to-Door Pickup', 'Bottled Water', 'Optional Changu Narayan Stop'],
+                'featured_image' => 'media/temple-mtn.jpg',
+                'images' => ['media/temple-mtn.jpg', 'media/car-highway.jpg'],
+                'is_featured' => false,
             ],
         ];
 
-        $routes = [
-            ['Kathmandu', 'Pokhara'],
-            ['Kathmandu', 'Chitwan'],
-            ['Pokhara', 'Mustang'],
-            ['Kathmandu', 'Lumbini'],
-            ['Kathmandu', 'Ramechhap'],
-            ['Pokhara', 'Jomsom'],
+        foreach ($routes as $item) {
+            Transport::updateOrCreate(
+                [
+                    'name' => $item['name'],
+                    'from_location' => $item['from_location'],
+                    'to_location' => $item['to_location'],
+                ],
+                array_merge($item, [
+                    'is_active' => true,
+                    'created_by' => $ownerId,
+                    'updated_by' => $ownerId,
+                ])
+            );
+        }
+    }
+
+    /* ================= RENTALS (Real Nepal Fleet & Trekking Gear) ================= */
+    private function seedRentals(int $ownerId): void
+    {
+        $rentals = [
+            // Vehicles (Cars & SUVs)
+            [
+                'type' => 'car',
+                'name' => 'Toyota Land Cruiser Prado 4WD',
+                'short_description' => 'Flagship full-time 4WD expedition SUV engineered for Upper Mustang, Rara, and VIP valley transfers.',
+                'brand' => 'Toyota',
+                'model' => 'Land Cruiser Prado',
+                'year' => 2023,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Office, Tridevi Marg, Kathmandu 44600',
+                'price_per_day' => 165.00,
+                'price_per_week' => 990.00,
+                'security_deposit' => 400.00,
+                'features' => ['Full-Time 4WD', 'Dual-Zone AC', '7 Seats', 'Roof Rack', 'First Aid Kit'],
+                'featured_image' => 'media/scorpio-road.jpg',
+                'images' => ['media/scorpio-road.jpg', 'media/mustang-trail.jpg'],
+                'quantity_available' => 2,
+                'terms_conditions' => 'Includes licensed Nepali mountain driver upon request; fuel billed separately for highway routes.',
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'car',
+                'name' => 'Mahindra Scorpio S11 4WD',
+                'short_description' => 'Nepal’s most trusted high-clearance trekking trailhead jeep for Syabrubesi, Besisahar, and Muktinath.',
+                'brand' => 'Mahindra',
+                'model' => 'Scorpio S11 4WD',
+                'year' => 2024,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Office, Tridevi Marg, Kathmandu 44600',
+                'price_per_day' => 95.00,
+                'price_per_week' => 580.00,
+                'security_deposit' => 250.00,
+                'features' => ['4WD High/Low', 'AC', '7 Seats', 'Roof Carrier', 'Off-Road Suspension'],
+                'featured_image' => 'media/scorpio-green.jpg',
+                'images' => ['media/scorpio-green.jpg', 'media/scorpio-road.jpg'],
+                'quantity_available' => 4,
+                'terms_conditions' => 'Recommended with experienced mountain driver for unpaved high-altitude roads.',
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'car',
+                'name' => 'Hyundai Creta SX',
+                'short_description' => 'Comfortable compact SUV ideal for Kathmandu sightseeing, Nagarkot sunrises, and paved highway trips.',
+                'brand' => 'Hyundai',
+                'model' => 'Creta SX',
+                'year' => 2024,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Lazimpat Dispatch Desk, Kathmandu 44600',
+                'price_per_day' => 75.00,
+                'price_per_week' => 440.00,
+                'security_deposit' => 200.00,
+                'features' => ['AC', 'Bluetooth Audio', '5 Seats', 'High Ground Clearance', 'Reverse Camera'],
+                'featured_image' => 'media/car-highway.jpg',
+                'images' => ['media/car-highway.jpg'],
+                'quantity_available' => 3,
+                'terms_conditions' => 'Valid international driving permit required for self-drive; chauffeur service included option.',
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'car',
+                'name' => 'Toyota Hiace Commuter Van',
+                'short_description' => 'Spacious 14-seater air-conditioned tourist van built for corporate delegations, retreats, and family tours.',
+                'brand' => 'Toyota',
+                'model' => 'Hiace Commuter',
+                'year' => 2023,
+                'location' => 'Pokhara',
+                'pickup_address' => 'Lakeside Center, Baidam Road, Pokhara 33700',
+                'price_per_day' => 115.00,
+                'price_per_week' => 690.00,
+                'security_deposit' => 300.00,
+                'features' => ['14 Seats', 'Rear AC Vents', 'PA Mic Ready', 'Ample Luggage Bay', 'Chauffeur Driven'],
+                'featured_image' => 'media/mustang-trail.jpg',
+                'images' => ['media/mustang-trail.jpg', 'media/phewa-lake.jpg'],
+                'quantity_available' => 3,
+                'terms_conditions' => 'Provided with licensed commercial tourist driver and passenger insurance.',
+                'is_featured' => false,
+            ],
+
+            // Motorbikes & Scooters
+            [
+                'type' => 'bike',
+                'name' => 'Royal Enfield Himalayan 450',
+                'short_description' => 'Purpose-built Himalayan adventure tourer for Upper Mustang, Manang, and multi-day valley loops.',
+                'brand' => 'Royal Enfield',
+                'model' => 'Himalayan 450',
+                'year' => 2024,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Bike Hub, Paknajol, Kathmandu 44600',
+                'price_per_day' => 45.00,
+                'price_per_week' => 270.00,
+                'security_deposit' => 250.00,
+                'features' => ['452cc Liquid-Cooled', 'Dual-Channel ABS', 'Pannier Mounts', 'Long-Travel Suspension', 'Phone Mount'],
+                'featured_image' => 'media/mustang-vil.jpg',
+                'images' => ['media/mustang-vil.jpg', 'media/mustang-trail.jpg'],
+                'quantity_available' => 5,
+                'terms_conditions' => 'Valid motorcycle license/IDP and protective helmet mandatory; passport copy deposit accepted.',
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'bike',
+                'name' => 'Honda CRF 250L Rally',
+                'short_description' => 'Lightweight dual-sport trail bike suited for steep gravel switchbacks and remote hill tracks.',
+                'brand' => 'Honda',
+                'model' => 'CRF 250L Rally',
+                'year' => 2023,
+                'location' => 'Pokhara',
+                'pickup_address' => 'Lakeside Street 6, Pokhara 33700',
+                'price_per_day' => 40.00,
+                'price_per_week' => 240.00,
+                'security_deposit' => 200.00,
+                'features' => ['250cc Dual-Sport', 'Windscreen', 'Skid Plate', 'Knobby Tires', 'Handguards'],
+                'featured_image' => 'media/canyon-river.jpg',
+                'images' => ['media/canyon-river.jpg'],
+                'quantity_available' => 3,
+                'terms_conditions' => 'Off-road riding experience recommended; helmets and basic tool kit provided.',
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'bike',
+                'name' => 'Royal Enfield Classic 350',
+                'short_description' => 'Iconic cruiser tuned for relaxed rides across Bhaktapur, Patan, Godawari, and Pokhara lakeside.',
+                'brand' => 'Royal Enfield',
+                'model' => 'Classic 350',
+                'year' => 2024,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Bike Hub, Paknajol, Kathmandu 44600',
+                'price_per_day' => 28.00,
+                'price_per_week' => 165.00,
+                'security_deposit' => 150.00,
+                'features' => ['349cc Engine', 'ABS', 'Electric Start', 'Two Helmets Included'],
+                'featured_image' => 'media/newari-houses.jpg',
+                'images' => ['media/newari-houses.jpg'],
+                'quantity_available' => 6,
+                'terms_conditions' => 'Valid motorcycle license required. Fuel provided full-to-full.',
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'scooter',
+                'name' => 'Honda Dio 125 Scooter',
+                'short_description' => 'Agile automatic scooter perfect for effortless city exploration around Pokhara and Kathmandu.',
+                'brand' => 'Honda',
+                'model' => 'Dio 125',
+                'year' => 2024,
+                'location' => 'Pokhara',
+                'pickup_address' => 'Lakeside Center, Baidam Road, Pokhara 33700',
+                'price_per_day' => 12.00,
+                'price_per_week' => 70.00,
+                'security_deposit' => 50.00,
+                'features' => ['Automatic CVT', 'Under-Seat Storage', 'Fuel Efficient', 'Two Helmets Included'],
+                'featured_image' => 'media/phewa-row.jpg',
+                'images' => ['media/phewa-row.jpg'],
+                'quantity_available' => 8,
+                'terms_conditions' => 'Valid driving license required; city-limits use recommended.',
+                'is_featured' => false,
+            ],
+
+            // Bicycle
+            [
+                'type' => 'bicycle',
+                'name' => 'Trek Marlin 6 Mountain Bike',
+                'short_description' => 'Front-suspension cross-country trail bike ready for Sarangkot loops, Begnas Lake, and Shivapuri rides.',
+                'brand' => 'Trek',
+                'model' => 'Marlin 6',
+                'year' => 2024,
+                'location' => 'Pokhara',
+                'pickup_address' => 'Lakeside Street 4, Pokhara 33700',
+                'price_per_day' => 15.00,
+                'price_per_week' => 85.00,
+                'security_deposit' => 60.00,
+                'features' => ['Hydraulic Disc Brakes', '1x10 Shimano Drivetrain', 'Lockout Fork', 'Helmet & Repair Kit'],
+                'featured_image' => 'media/ilam-tea.jpg',
+                'images' => ['media/ilam-tea.jpg'],
+                'quantity_available' => 6,
+                'terms_conditions' => 'Inspect brake pads and tire pressure before dispatch; lock and helmet included.',
+                'is_featured' => false,
+            ],
+
+            // Trekking Equipment
+            [
+                'type' => 'equipment',
+                'name' => 'Sherpa Down Sleeping Bag (-20°C)',
+                'short_description' => 'Sanitized expedition-grade 800-fill down sleeping bag rated for Everest, Annapurna Circuit, and Manaslu.',
+                'brand' => 'Sherpa Gear',
+                'model' => 'Summit 800 (-20°C)',
+                'year' => 2025,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Gear Desk, Tridevi Marg, Kathmandu 44600',
+                'price_per_day' => 4.00,
+                'price_per_week' => 24.00,
+                'security_deposit' => 40.00,
+                'features' => ['800-Fill Down', 'Comfort Rated -15°C', 'Extreme -20°C', 'Freshly Laundered Liner Included'],
+                'featured_image' => 'media/hikers-valley.jpg',
+                'images' => ['media/hikers-valley.jpg'],
+                'quantity_available' => 25,
+                'terms_conditions' => 'Returned dry and undamaged; professionally cleaned between every trek.',
+                'is_featured' => true,
+            ],
+            [
+                'type' => 'equipment',
+                'name' => '4-Season Expedition Tent (2-Person)',
+                'short_description' => 'Storm-tested geodesic double-wall alpine tent for camping treks and base-camp staging.',
+                'brand' => 'Mountain Hardwear',
+                'model' => 'Trango 2',
+                'year' => 2024,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Gear Desk, Tridevi Marg, Kathmandu 44600',
+                'price_per_day' => 10.00,
+                'price_per_week' => 60.00,
+                'security_deposit' => 80.00,
+                'features' => ['Waterproof Fly', 'Aluminum Poles', 'Dual Vestibule', 'Snow Flaps', 'Footprint Included'],
+                'featured_image' => 'media/snow-ridge.jpg',
+                'images' => ['media/snow-ridge.jpg'],
+                'quantity_available' => 10,
+                'terms_conditions' => 'All stakes, guy lines, and pole segments inspected at check-out and return.',
+                'is_featured' => false,
+            ],
+            [
+                'type' => 'equipment',
+                'name' => 'Alpine Trekking Poles & Microspikes Kit',
+                'short_description' => 'Collapsible aluminum trekking poles paired with stainless traction microspikes for icy high passes.',
+                'brand' => 'Black Diamond',
+                'model' => 'Trail Pro + Spikes',
+                'year' => 2025,
+                'location' => 'Kathmandu',
+                'pickup_address' => 'Thamel Gear Desk, Tridevi Marg, Kathmandu 44600',
+                'price_per_day' => 5.00,
+                'price_per_week' => 28.00,
+                'security_deposit' => 30.00,
+                'features' => ['FlickLock Adjustable', 'Ergonomic Cork Grips', 'Stainless Steel Chains', 'Carry Pouch'],
+                'featured_image' => 'media/everest.jpg',
+                'images' => ['media/everest.jpg'],
+                'quantity_available' => 20,
+                'terms_conditions' => 'Sizing fitted in-store before trek departure; pair replacement fee applies only if lost.',
+                'is_featured' => false,
+            ],
         ];
 
-        for ($i = 1; $i <= 30; $i++) {
-
-            $vehicle = $vehicles[array_rand($vehicles)];
-            $route = $routes[array_rand($routes)];
-
-            $transports[] = [
-
-                'type' => $vehicle['type'],
-
-                'name' => $vehicle['name'] . ' ' . $i,
-
-                'company_name' => $vehicle['company_name'],
-
-                'from_location' => $route[0],
-                'to_location' => $route[1],
-
-                'distance_km' => rand(50, 400),
-                'duration_hours' => rand(2, 12),
-
-                'price_per_person' => $vehicle['price_per_person'],
-                'private_price' => $vehicle['private_price'],
-
-                'capacity' => $vehicle['capacity'],
-
-                'departure_times' => json_encode([
-                    '7:00 AM',
-                    '9:00 AM',
-                    '2:00 PM',
-                ]),
-
-                'amenities' => json_encode([
-                    'AC',
-                    'WiFi',
-                    'Charging Port',
-                    'Comfort Seat',
-                ]),
-
-                'images' => json_encode([
-                    'transport1.jpg',
-                    'transport2.jpg',
-                ]),
-
-                'is_active' => true,
-
-                'created_by' => 1,
-                'updated_by' => 1,
-
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        foreach ($rentals as $item) {
+            Rental::updateOrCreate(
+                [
+                    'type' => $item['type'],
+                    'name' => $item['name'],
+                    'location' => $item['location'],
+                ],
+                array_merge($item, [
+                    'is_available' => true,
+                    'created_by' => $ownerId,
+                    'updated_by' => $ownerId,
+                ])
+            );
         }
-
-        Transport::insert($transports);
     }
 
-    public function SeedBooking()
+    /* ================= GUIDE PROFILES (Realistic Agency Team Roster) ================= */
+    private function seedGuideProfiles(int $ownerId): void
     {
-        $bookings = [];
+        $guides = [
+            [
+                'name' => 'Pasang Sherpa',
+                'email' => 'pasang.sherpa@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Born and raised in the Khumbu Valley, Pasang brings 14 seasons of safe Everest Base Camp, Three Passes, and Gokyo Lakes leadership. Known for calm high-altitude judgment, pulse-oximetry monitoring, and deep knowledge of Sherpa monastic life.',
+                'languages' => ['English', 'Nepali', 'Sherpa'],
+                'specializations' => ['High-Altitude Trekking', 'Everest Region', 'Acclimatization Safety'],
+                'years_experience' => 14,
+                'certifications' => ['NTB Licensed Trekking Guide', 'Wilderness First Aid', 'KEEP Altitude Safety'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 45.00,
+                'hourly_rate' => 10.00,
+                'reviews_summary' => ['average_rating' => 4.9, 'total' => 142],
+                'profile_image' => 'media/sherpa-peak.jpg',
+                'portfolio_images' => ['media/everest.jpg', 'media/ebc-rock.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Pemba Tamang',
+                'email' => 'pemba.tamang@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Specializing in restricted-area expeditions including the Manaslu Circuit, Tsum Valley, and Langtang Gosainkunda, Pemba manages permit logistics seamlessly while connecting travelers with remote Tamang and Nubri households.',
+                'languages' => ['English', 'Nepali', 'Hindi'],
+                'specializations' => ['Manaslu & Tsum Valley', 'Langtang Trekking', 'Restricted Areas'],
+                'years_experience' => 11,
+                'certifications' => ['NTB Licensed Trekking Guide', 'TAAN Eco-Leadership', 'First Aid Certified'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 40.00,
+                'hourly_rate' => 9.00,
+                'reviews_summary' => ['average_rating' => 4.8, 'total' => 98],
+                'profile_image' => 'media/guide-gokyo.jpg',
+                'portfolio_images' => ['media/gokyo.jpg', 'media/couple-valley.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Bishnu Gurung',
+                'email' => 'bishnu.gurung@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'A veteran of the Annapurna Conservation Area with over 40 Thorong La crossings, Bishnu guides Annapurna Circuit, Tilicho Lake, Mardi Himal, and Upper Mustang trips with an approachable pace and encyclopedic trail botany.',
+                'languages' => ['English', 'Nepali', 'Gurung', 'German'],
+                'specializations' => ['Annapurna Region', 'Tilicho Lake', 'Upper Mustang'],
+                'years_experience' => 12,
+                'certifications' => ['NTB Licensed Trekking Guide', 'Wilderness First Responder', 'ACAP Conservation Training'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 42.00,
+                'hourly_rate' => 9.50,
+                'reviews_summary' => ['average_rating' => 4.9, 'total' => 118],
+                'profile_image' => 'media/ridge-hikers.jpg',
+                'portfolio_images' => ['media/tilicho-wide.jpg', 'media/mustang-gumba.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Sita Shrestha',
+                'email' => 'sita.shrestha@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Kathmandu-born historian and licensed cultural guide bringing Newari woodcarving, Licchavi temple architecture, and living festivals in Patan, Bhaktapur, and Pashupatinath vividly to life for curious travelers and photographers.',
+                'languages' => ['English', 'Nepali', 'French'],
+                'specializations' => ['Cultural Heritage', 'UNESCO Sites', 'Food & Craft Walks'],
+                'years_experience' => 9,
+                'certifications' => ['NTB Licensed City Tour Guide', 'Heritage Conservation Diploma'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                'daily_rate' => 38.00,
+                'hourly_rate' => 12.00,
+                'reviews_summary' => ['average_rating' => 4.9, 'total' => 86],
+                'profile_image' => 'media/patan-sq.jpg',
+                'portfolio_images' => ['media/patan-wide.jpg', 'media/bhaktapur.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Ramesh Tharu',
+                'email' => 'ramesh.tharu@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Third-generation Terai naturalist leading ethical walking safaris, Rapti canoe drifts, and birdwatching expeditions in Chitwan and Bardiya National Parks, specializing in Greater One-horned Rhino and Bengal Tiger ecology.',
+                'languages' => ['English', 'Nepali', 'Hindi'],
+                'specializations' => ['Wildlife Safari', 'Birdwatching', 'Chitwan & Bardiya'],
+                'years_experience' => 13,
+                'certifications' => ['Registered Nature Guide (DNPWC)', 'Avian Field Specialist', 'First Aid Certified'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 36.00,
+                'hourly_rate' => 8.50,
+                'reviews_summary' => ['average_rating' => 4.9, 'total' => 104],
+                'profile_image' => 'media/rhino-safari.jpg',
+                'portfolio_images' => ['media/rhino-water.jpg', 'media/leopard.jpg'],
+                'is_featured' => false,
+            ],
+            [
+                'name' => 'Nima Sherpa',
+                'email' => 'nima.sherpa@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Alpine climbing leader certified for trekking peaks including Island Peak, Mera Peak, and Lobuche East. Nima runs fixed-line refreshers, glacier travel briefings, and methodical summit pushes prioritizing team safety.',
+                'languages' => ['English', 'Nepali', 'Tibetan'],
+                'specializations' => ['Peak Climbing', 'Glacier Travel', 'Expedition Logistics'],
+                'years_experience' => 10,
+                'certifications' => ['NMA Climbing Guide', 'High-Altitude Rescue & First Aid'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 65.00,
+                'hourly_rate' => 15.00,
+                'reviews_summary' => ['average_rating' => 5.0, 'total' => 61],
+                'profile_image' => 'media/cliff-hiker.jpg',
+                'portfolio_images' => ['media/ama-dablam.jpg', 'media/snow-ridge.jpg'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Anjana Rai',
+                'email' => 'anjana.rai@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Championing solo female travelers, families, and small-group comfort treks across Poon Hill, Mardi Himal, and Pikey Peak. Thoughtful pacing, transparent daily briefings, and authentic homestay connections define every journey.',
+                'languages' => ['English', 'Nepali', 'Japanese'],
+                'specializations' => ['Women-Led Treks', 'Family Trekking', 'Cultural Immersion'],
+                'years_experience' => 7,
+                'certifications' => ['NTB Licensed Trekking Guide', 'Female Trekking Leadership Graduate', 'First Aid Certified'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                'daily_rate' => 38.00,
+                'hourly_rate' => 9.00,
+                'reviews_summary' => ['average_rating' => 4.9, 'total' => 74],
+                'profile_image' => 'media/couple-valley.jpg',
+                'portfolio_images' => ['media/poon-rhodo.jpg', 'media/mardi-lodge.jpg'],
+                'is_featured' => false,
+            ],
+            [
+                'name' => 'Kiran Adhikari',
+                'email' => 'kiran.adhikari@abhiyanglobal.com',
+                'phone' => null,
+                'bio' => 'Senior tour director orchestrating multi-city cultural circuits, Lumbini Buddhist pilgrimages, corporate delegations, and overland Nepal–Tibet–Bhutan connections with effortless logistics and warm hospitality.',
+                'languages' => ['English', 'Nepali', 'Hindi', 'Spanish'],
+                'specializations' => ['Pilgrimage Tours', 'Corporate Delegations', 'Multi-Region Circuits'],
+                'years_experience' => 15,
+                'certifications' => ['NTB Licensed Tour Guide', 'Sustainable Tourism Coordinator'],
+                'availability' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'daily_rate' => 44.00,
+                'hourly_rate' => 11.00,
+                'reviews_summary' => ['average_rating' => 4.8, 'total' => 129],
+                'profile_image' => 'media/porter.jpg',
+                'portfolio_images' => ['media/boudha-drone.jpg', 'media/lumbini.jpg'],
+                'is_featured' => false,
+            ],
+        ];
 
-        for ($i = 1; $i <= 20; $i++) {
-
-            $subtotal = rand(500, 5000);
-            $tax = round($subtotal * 0.13, 2);
-            $discount = rand(0, 300);
-
-            $total = ($subtotal + $tax) - $discount;
-
-            $paid = rand(0, $total);
-            $due = $total - $paid;
-
-            if ($paid == 0) {
-                $paymentStatus = 'unpaid';
-            } elseif ($paid < $total) {
-                $paymentStatus = 'partial';
-            } else {
-                $paymentStatus = 'paid';
-            }
-
-            $statuses = ['pending', 'confirmed', 'cancelled', 'completed'];
-            $status = $statuses[array_rand($statuses)];
-
-            $bookings[] = [
-                'booking_number' => 'BK-' . strtoupper(Str::random(8)),
-
-                'customer_name'  => 'Customer ' . $i,
-                'customer_email' => 'customer' . $i . '@example.com',
-                'customer_phone' => '98' . rand(10000000, 99999999),
-
-                'customer_address' => json_encode([
-                    'country' => 'Nepal',
-                    'city'    => 'Kathmandu',
-                    'street'  => 'Street ' . $i,
-                    'zip'     => '44600',
-                ]),
-
-                'booking_date'      => Carbon::now()->subDays(rand(1, 30)),
-                'travel_start_date' => Carbon::now()->addDays(rand(5, 30)),
-                'travel_end_date'   => Carbon::now()->addDays(rand(31, 60)),
-
-                'number_of_travelers' => rand(1, 6),
-
-                // ✅ GUIDE INCLUDED HERE
-                'items' => json_encode([
-                    [
-                        'type'     => 'tour_package',
-                        'name'     => 'Pokhara Tour Package',
-                        'quantity' => 1,
-                        'price'    => $subtotal,
-                    ],
-                    [
-                        'type'     => 'hotel',
-                        'name'     => 'Hotel Himalayan',
-                        'quantity' => 2,
-                        'price'    => rand(100, 500),
-                    ],
-                    [
-                        'type' => 'guide',
-                        'name' => 'Guide ' . rand(1, 20),
-                        'experience_years' => rand(1, 15),
-                        'daily_rate' => rand(50, 200),
-                        'languages' => ['English', 'Nepali'],
-                        'specialization' => ['Trekking', 'Tour Guide'],
-                    ]
-                ]),
-
-                'subtotal'    => $subtotal,
-                'tax'          => $tax,
-                'discount'     => $discount,
-                'total_amount' => $total,
-                'paid_amount'  => $paid,
-                'due_amount'   => $due,
-
-                'status'         => $status,
-                'payment_status' => $paymentStatus,
-
-                'special_requests' => 'Need airport pickup service.',
-
-                'traveler_details' => json_encode([
-                    [
-                        'name'   => 'Traveler ' . $i,
-                        'age'    => rand(20, 45),
-                        'gender' => 'Male',
-                        'passport_number' => 'NP' . rand(100000, 999999),
-                    ]
-                ]),
-
-                'emergency_contact' => json_encode([
-                    'name'  => 'Emergency Contact ' . $i,
-                    'phone' => '97' . rand(10000000, 99999999),
-                    'relation' => 'Brother',
-                ]),
-
-                'created_by' => 1,
-                'updated_by' => 1,
-
-                'confirmed_at' => $status === 'confirmed'
-                    ? Carbon::now()->subDays(rand(1, 10))
-                    : null,
-
-                'cancelled_at' => $status === 'cancelled'
-                    ? Carbon::now()->subDays(rand(1, 5))
-                    : null,
-
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        foreach ($guides as $item) {
+            GuideProfile::updateOrCreate(
+                ['slug' => Str::slug($item['name'])],
+                array_merge($item, [
+                    'is_active' => true,
+                    'created_by' => $ownerId,
+                    'updated_by' => $ownerId,
+                ])
+            );
         }
-
-        DB::table('bookings')->insert($bookings);
-    }
-
-    private function seedGuideProfiles()
-    {
-        $data = [];
-
-        for ($i = 1; $i <= 20; $i++) {
-
-            $name = 'Guide ' . $i;
-
-            $data[] = [
-                'name' => $name,
-                'slug' => Str::slug($name . '-' . $i),
-                'email' => 'guide' . $i . '@example.com',
-                'phone' => '98' . rand(10000000, 99999999),
-                'bio' => 'Experienced travel guide number ' . $i,
-
-                'languages' => json_encode(['English', 'Nepali']),
-                'specializations' => json_encode(['Trekking', 'Tour Guide']),
-
-                'years_experience' => rand(1, 15),
-
-                'certifications' => json_encode(['Certified Guide']),
-
-                'availability' => json_encode(['Mon', 'Tue', 'Wed']),
-
-                'daily_rate' => rand(50, 200),
-                'hourly_rate' => rand(10, 50),
-
-                'reviews_summary' => json_encode([
-                    'rating' => rand(3, 5),
-                    'reviews' => rand(10, 200)
-                ]),
-
-                'portfolio_images' => json_encode([
-                    'guide1.jpg',
-                    'guide2.jpg'
-                ]),
-
-                'profile_image' => 'guide-default.jpg',
-
-                'is_active' => true,
-                'is_featured' => rand(0, 1),
-
-                'created_by' => 1,
-                'updated_by' => 1,
-
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        DB::table('guide_profiles')->insert($data);
     }
 }

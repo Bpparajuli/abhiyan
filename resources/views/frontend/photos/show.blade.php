@@ -3,7 +3,7 @@
 @section('title', $photo->title)
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-4xl">
             <div class="bg-white rounded-lg shadow overflow-hidden">
                 <img src="{{ $photo->image_url }}" class="w-full" alt="{{ $photo->title }}">
@@ -32,14 +32,14 @@
                             <div>
                                 @if ($photo->price)
                                     <span
-                                        class="text-2xl font-bold text-indigo-600">${{ number_format($photo->price) }}</span>
+                                        class="text-2xl font-bold text-brand-accent">${{ number_format($photo->price) }}</span>
                                     <span class="text-gray-500">for high-resolution download</span>
                                 @else
                                     <span class="text-gray-600">Contact us for pricing and licensing</span>
                                 @endif
                             </div>
                             <button onclick="openInquiryModal()"
-                                class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">
+                                class="bg-brand-primary text-white px-6 py-2 rounded-lg hover:bg-brand-accent">
                                 Request Photo
                             </button>
                         </div>
@@ -72,7 +72,7 @@
                         <button type="button" onclick="closeInquiryModal()"
                             class="px-4 py-2 border rounded-md hover:bg-gray-50">Cancel</button>
                         <button type="submit"
-                            class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Send Request</button>
+                            class="px-4 py-2 bg-brand-primary text-white rounded-md hover:bg-brand-accent">Send Request</button>
                     </div>
                 </div>
             </form>

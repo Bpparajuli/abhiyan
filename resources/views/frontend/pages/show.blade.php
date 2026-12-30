@@ -7,17 +7,17 @@
     <style>
         .page-content { color: #374151; line-height: 1.8; font-size: 1.05rem; }
         .page-content p { margin: 0 0 1.1rem; }
-        .page-content h1, .page-content h2, .page-content h3, .page-content h4 { color: #111827; font-weight: 700; line-height: 1.3; margin: 1.8rem 0 0.9rem; }
-        .page-content h1 { font-size: 2rem; }
-        .page-content h2 { font-size: 1.5rem; }
-        .page-content h3 { font-size: 1.25rem; }
+        .page-content h1, .page-content h2, .page-content h3, .page-content h4 { font-family: 'Playfair Display', Georgia, serif; color: #002366; font-weight: 600; line-height: 1.25; margin: 1.8rem 0 0.9rem; }
+        .page-content h1 { font-size: 2.15rem; }
+        .page-content h2 { font-size: 1.65rem; }
+        .page-content h3 { font-size: 1.35rem; }
         .page-content ul, .page-content ol { margin: 0 0 1.1rem 1.5rem; padding: 0; }
         .page-content ul { list-style: disc; }
         .page-content ol { list-style: decimal; }
         .page-content li { margin: 0.35rem 0; }
-        .page-content a { color: #4f46e5; text-decoration: underline; }
-        .page-content blockquote { border-left: 4px solid #c7d2fe; background: #f5f3ff; margin: 1.2rem 0; padding: 0.8rem 1.2rem; color: #3730a3; font-style: italic; }
-        .page-content img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1rem 0; }
+        .page-content a { color: #1c50a7; text-decoration: underline; text-underline-offset: 3px; }
+        .page-content blockquote { border-left: 4px solid #1c50a7; background: #F2EFE9; margin: 1.2rem 0; padding: 0.9rem 1.25rem; color: #002366; font-style: italic; }
+        .page-content img { max-width: 100%; height: auto; border-radius: 0.75rem; margin: 1rem 0; }
     </style>
 @endpush
 
@@ -28,7 +28,7 @@
 @endif
 
 @section('content')
-    <div class="bg-white pt-16">
+    <div class="bg-white">
         @foreach ($page->sections ?? [] as $section)
             @switch($section['type'] ?? 'text')
                 @case('hero')
@@ -40,16 +40,15 @@
                     <div class="relative bg-cover bg-center py-24 {{ !$isValidColor ? $bgColor : '' }}"
                         style="{{ $isValidColor ? 'background-color:' . e($bgColor) . ';' : '' }}{{ $heroImg ? 'background-image:url(\'' . e($heroImg) . '\');' : '' }}">
                         @if ($heroImg)
-                            <div class="absolute inset-0 bg-black/50"></div>
+                            <div class="absolute inset-0 ab-scrim-hero"></div>
                         @endif
-                        <div class="relative container mx-auto px-4 text-center text-white">
-                            <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ $section['title'] ?? '' }}</h1>
+                        <div class="relative max-w-4xl mx-auto px-6 text-center text-white">
+                            <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold mb-4 ab-text-shadow">{{ $section['title'] ?? '' }}</h1>
                             @if (!empty($section['subtitle']))
-                                <p class="text-xl mb-8 max-w-2xl mx-auto opacity-90">{{ $section['subtitle'] }}</p>
+                                <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto text-brand-ivory/95 ab-text-shadow">{{ $section['subtitle'] }}</p>
                             @endif
                             @if (!empty($section['button_text']))
-                                <a href="{{ $section['button_link'] ?? '#' }}"
-                                    class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-700 inline-block font-semibold">
+                                <a href="{{ $section['button_link'] ?? '#' }}" class="ab-btn-light !px-8 !py-3.5 text-base">
                                     {{ $section['button_text'] }}
                                 </a>
                             @endif
@@ -108,15 +107,14 @@
                 @break
 
                 @case('cta')
-                    <div class="bg-indigo-600 py-16">
-                        <div class="container mx-auto px-4 text-center text-white">
-                            <h2 class="text-3xl font-bold mb-4">{{ $section['title'] ?? '' }}</h2>
+                    <div class="bg-brand-primary py-16">
+                        <div class="max-w-4xl mx-auto px-6 text-center text-white">
+                            <h2 class="font-serif text-3xl md:text-4xl font-semibold mb-4">{{ $section['title'] ?? '' }}</h2>
                             @if (!empty($section['description']))
-                                <p class="text-xl mb-8 max-w-2xl mx-auto opacity-90">{{ $section['description'] }}</p>
+                                <p class="text-lg mb-8 max-w-2xl mx-auto text-brand-ivory/90">{{ $section['description'] }}</p>
                             @endif
                             @if (!empty($section['button_text']))
-                                <a href="{{ $section['button_link'] ?? '#' }}"
-                                    class="bg-white text-indigo-600 px-8 py-3 rounded-lg hover:bg-gray-100 inline-block font-semibold">
+                                <a href="{{ $section['button_link'] ?? '#' }}" class="ab-btn-light !px-8 !py-3.5 text-base">
                                     {{ $section['button_text'] }}
                                 </a>
                             @endif
@@ -141,7 +139,7 @@
                                     <input type="email" name="email" placeholder="Your Email *" required class="w-full rounded-md border-gray-300">
                                     <input type="hidden" name="subject" value="{{ $page->title }} Inquiry">
                                     <textarea name="message" rows="4" placeholder="Your Message *" required class="w-full rounded-md border-gray-300"></textarea>
-                                    <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Send Message</button>
+                                    <button type="submit" class="ab-btn-primary !rounded-xl !px-6 !py-2.5">Send Message</button>
                                 </form>
                             </div>
                         </div>
@@ -197,15 +195,15 @@
                         }
                     @endphp
                     <div class="container mx-auto px-4 py-14">
-                        <h2 class="text-3xl font-bold text-center text-gray-900 mb-10">{{ $section['title'] ?? 'Featured Packages' }}</h2>
+                        <h2 class="font-serif text-3xl font-semibold text-center text-brand-primary mb-10">{{ $section['title'] ?? 'Featured Packages' }}</h2>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             @foreach ($pagePackages as $pkg)
-                                <a href="{{ route('packages.show', $pkg->slug) }}" class="bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden block">
-                                    <img src="{{ $pkg->featured_image_url }}" alt="{{ $pkg->name }}" class="w-full h-48 object-cover">
+                                <a href="{{ route('packages.show', $pkg->slug) }}" class="ab-carousel-card-light overflow-hidden block !rounded-2xl group">
+                                    <img src="{{ $pkg->featured_image_url }}" alt="{{ $pkg->name }}" class="w-full h-48 object-cover group-hover:scale-105 transition duration-500">
                                     <div class="p-5">
-                                        <h3 class="font-bold text-lg text-gray-900">{{ $pkg->name }}</h3>
-                                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ $pkg->short_description }}</p>
-                                        <p class="text-indigo-600 font-bold mt-3">${{ number_format($pkg->final_price) }}</p>
+                                        <h3 class="font-serif font-semibold text-xl text-brand-primary">{{ $pkg->name }}</h3>
+                                        <p class="text-sm text-brand-muted mt-1 line-clamp-2">{{ $pkg->short_description }}</p>
+                                        <p class="text-brand-primary font-bold mt-3 tabular-nums">${{ number_format($pkg->final_price) }}</p>
                                     </div>
                                 </a>
                             @endforeach

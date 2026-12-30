@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->enum('role', ['super_admin', 'admin', 'editor', 'staff'])->default('staff');
+            $table->string('role', 30)->default('staff');
             $table->enum('status', ['active', 'inactive', 'suspended'])->default('active');
             $table->timestamp('last_login_at')->nullable();
             $table->string('phone')->nullable();

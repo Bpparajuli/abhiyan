@@ -14,9 +14,27 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: {
+                    primary: '#002366',
+                    'primary-dark': '#001948',
+                    accent: '#1c50a7',
+                    'accent-light': '#6B9BF0',
+                    secondary: '#285a34',
+                    'secondary-dark': '#1e4628',
+                    beige: '#F2EFE9',
+                    ivory: '#F4F1EA',
+                    offwhite: '#FAFAFA',
+                    muted: '#4B5B73',
+                    'muted-dark': '#B9C3D3',
+                    subtle: '#8E9CB4',
+                    night: '#070E1A',
+                    dark: '#050A14',
+                },
+            },
             fontFamily: {
-                sans: ['Inter', 'Manrope', 'Figtree', ...defaultTheme.fontFamily.sans],
-                serif: ['Playfair Display', ...defaultTheme.fontFamily.serif],
+                sans: ['Manrope', 'Inter', ...defaultTheme.fontFamily.sans],
+                serif: ['Playfair Display', 'Georgia', ...defaultTheme.fontFamily.serif],
             },
         },
     },

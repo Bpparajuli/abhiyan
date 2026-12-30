@@ -11,11 +11,13 @@ return new class extends Migration
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->string('invoice_number')->unique();
-            $table->foreignId('booking_id')->constrained();
+            $table->foreignId('booking_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
             $table->string('customer_name');
             $table->string('customer_email');
             $table->date('issue_date');
             $table->date('due_date');
+            $table->string('currency', 3)->default('USD');
             $table->json('items');
             $table->decimal('subtotal', 15, 2);
             $table->decimal('tax', 15, 2)->default(0);

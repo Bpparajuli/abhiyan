@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->enum('type', ['car', 'bike', 'scooter', 'bicycle', 'equipment']);
             $table->string('name');
+            $table->text('short_description')->nullable();
             $table->string('brand')->nullable();
             $table->string('model')->nullable();
             $table->integer('year')->nullable();
@@ -22,7 +23,9 @@ return new class extends Migration
             $table->decimal('security_deposit', 10, 2)->nullable();
             $table->json('features')->nullable();
             $table->json('images')->nullable();
+            $table->string('featured_image')->nullable();
             $table->boolean('is_available')->default(true);
+            $table->boolean('is_featured')->default(false);
             $table->integer('quantity_available')->default(1);
             $table->text('terms_conditions')->nullable();
             $table->foreignId('created_by')->constrained('users');

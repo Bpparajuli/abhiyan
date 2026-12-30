@@ -25,6 +25,7 @@ return new class extends Migration
             $table->string('template')->default('default');
 
             $table->boolean('is_active')->default(true);
+            $table->json('translations')->nullable();
 
             $table->foreignId('created_by')
                 ->constrained('users')

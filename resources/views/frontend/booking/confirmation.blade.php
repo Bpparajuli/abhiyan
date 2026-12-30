@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-3xl">
             <div class="bg-white rounded-lg shadow overflow-hidden">
                 <!-- Success Header -->
@@ -13,7 +13,7 @@
                     </div>
                     <h1 class="text-2xl font-bold text-gray-900">Booking Confirmed!</h1>
                     <p class="text-gray-600 mt-2">Thank you for booking with us. Your booking reference is:</p>
-                    <p class="text-2xl font-mono font-bold text-indigo-600 mt-2">{{ $booking->booking_number }}</p>
+                    <p class="text-2xl font-mono font-bold text-brand-accent mt-2">{{ $booking->booking_number }}</p>
                 </div>
 
                 <div class="p-6">
@@ -75,7 +75,7 @@
                             </div>
                             <div class="flex justify-between border-t pt-2 font-bold">
                                 <span>Total Amount:</span>
-                                <span class="text-xl text-indigo-600">${{ number_format($summary['total'], 2) }}</span>
+                                <span class="text-xl text-brand-accent">${{ number_format($summary['total'], 2) }}</span>
                             </div>
                         </div>
                     </div>
@@ -91,9 +91,9 @@
                     </div>
 
                     <div class="flex justify-between">
-                        <a href="{{ route('home') }}" class="text-indigo-600 hover:text-indigo-800">← Return to Home</a>
+                        <a href="{{ route('home') }}" class="text-brand-accent hover:text-brand-primary-dark">← Return to Home</a>
                         <a href="{{ route('booking.status') }}"
-                            class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Check Booking
+                            class="bg-brand-primary text-white px-6 py-2 rounded-lg hover:bg-brand-accent">Check Booking
                             Status</a>
                     </div>
                 </div>

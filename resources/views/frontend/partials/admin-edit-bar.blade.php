@@ -16,7 +16,7 @@
     @endphp
     <div class="fixed bottom-5 right-5 z-[9999] print:hidden">
         <a href="{{ $editUrl }}"
-            class="inline-flex items-center gap-2 bg-gray-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/20 text-xs font-semibold hover:bg-indigo-600 transition">
+            class="inline-flex items-center gap-2 bg-brand-dark text-brand-ivory px-4 py-2.5 rounded-full shadow-2xl border border-brand-accent-light/30 text-xs font-semibold hover:bg-brand-accent transition">
             <span>✏️</span>
             <span>{{ $editLabel }}</span>
         </a>

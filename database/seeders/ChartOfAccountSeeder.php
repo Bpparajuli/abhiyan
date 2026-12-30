@@ -67,10 +67,21 @@ class ChartOfAccountSeeder extends Seeder
         ];
 
         foreach ($rates as [$base, $quote, $rate]) {
-            ExchangeRate::updateOrCreate(
-                ['base_currency' => $base, 'quote_currency' => $quote, 'effective_date' => $today],
-                ['rate' => $rate]
-            );
+            $existing = ExchangeRate::where('base_currency', $base)
+                ->where('quote_currency', $quote)
+                ->whereDate('effective_date', $today)
+                ->first();
+
+            if ($existing) {
+                $existing->update(['rate' => $rate]);
+            } else {
+                ExchangeRate::create([
+                    'base_currency' => $base,
+                    'quote_currency' => $quote,
+                    'effective_date' => $today,
+                    'rate' => $rate,
+                ]);
+            }
         }
     }
 }

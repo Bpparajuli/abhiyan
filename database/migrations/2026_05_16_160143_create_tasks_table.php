@@ -12,8 +12,10 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->enum('source', ['booking', 'plain'])->default('plain');
+            $table->string('source', 30)->default('plain');
             $table->foreignId('booking_id')->nullable()->constrained('bookings')->onDelete('set null');
+            $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
+            $table->foreignId('lead_id')->nullable()->constrained('leads')->nullOnDelete();
             $table->enum('priority', ['low', 'medium', 'high', 'urgent'])->default('medium');
             $table->enum('status', ['pending', 'in_progress', 'review', 'completed', 'cancelled'])->default('pending');
             $table->date('due_date');

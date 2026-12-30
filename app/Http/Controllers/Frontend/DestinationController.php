@@ -5,17 +5,33 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Travel\Destination;
 use App\Models\Travel\Package;
+use Illuminate\Http\Request;
 
 class DestinationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $destinations = Destination::active()
-            ->whereNull('parent_id')
-            ->with(['children' => fn ($query) => $query->active()->orderBy('display_order')->orderBy('name')])
+        $query = Destination::active()
+            ->with(['children' => fn ($q) => $q->active()->orderBy('display_order')->orderBy('name')])
             ->orderBy('display_order')
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('short_description', 'like', "%{$term}%")
+                    ->orWhere('full_description', 'like', "%{$term}%");
+            });
+        } else {
+            $query->whereNull('parent_id');
+        }
+
+        if ($request->filled('classification')) {
+            $query->where('classification', $request->input('classification'));
+        }
+
+        $destinations = $query->get();
 
         $featured = Destination::active()
             ->featured()
@@ -23,7 +39,18 @@ class DestinationController extends Controller
             ->limit(8)
             ->get();
 
-        return view('frontend.destinations.index', compact('destinations', 'featured'));
+        if ($featured->isEmpty()) {
+            $featured = Destination::active()->orderBy('display_order')->limit(6)->get();
+        }
+
+        $classifications = Destination::active()
+            ->whereNotNull('classification')
+            ->where('classification', '!=', '')
+            ->distinct()
+            ->orderBy('classification')
+            ->pluck('classification');
+
+        return view('frontend.destinations.index', compact('destinations', 'featured', 'classifications'));
     }
 
     public function show($slug)
@@ -47,6 +74,12 @@ class DestinationController extends Controller
                 ->paginate(12);
         }
 
-        return view('frontend.destinations.show', compact('destination', 'children', 'parent', 'packages'));
+        $otherDestinations = Destination::active()
+            ->where('id', '!=', $destination->id)
+            ->orderBy('display_order')
+            ->limit(8)
+            ->get();
+
+        return view('frontend.destinations.show', compact('destination', 'children', 'parent', 'packages', 'otherDestinations'));
     }
 }

@@ -3,110 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', config('app.name', 'Abhiyan') . ' — Explore. Connect. Grow.')</title>
-    <meta name="description" content="@yield('meta_description', 'Technology-powered travel experiences designed for explorers, adventurers, and global travelers.')">
+    <title>@yield('title', content('site.name', config('app.name', 'Abhiyan')) . ' — ' . content('site.tagline', 'Explore. Connect. Grow.'))</title>
+    <meta name="description" content="@yield('meta_description', content('home.hero.description', 'Technology-powered travel experiences designed for explorers, adventurers, and global travelers.'))">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.assets')
     <style>
-        :root {
-            --primary: #002366;
-            --secondary: #285a34;
-            --accent: #1c50a7;
-            --beige: #F2EFE9;
-            --off-white: #FAFAFA;
-            --dark: #050A14;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { 
-            font-family: 'Manrope', sans-serif; 
-            background-color: var(--off-white); 
-            color: var(--dark); 
-            overflow-x: hidden;
-        }
-
-        h1, h2, h3, h4, .serif { font-family: 'Playfair Display', serif; font-weight: 600; }
-
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--beige); }
-        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        body { overflow-x: hidden; }
+        h1, h2, h3, h4, .serif { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; }
 
         .glass {
             background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(107, 155, 240, 0.24);
         }
         .glass-light {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(20px) saturate(170%);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
+            border: 1px solid rgba(0, 35, 102, 0.14);
         }
 
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
         .animate-float { animation: float 6s ease-in-out infinite; }
-        
-        @keyframes textReveal { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
-        .reveal-text { animation: textReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+
+        @keyframes textReveal { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: translateY(0); } }
+        .reveal-text { animation: textReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
 
         @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        .marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+        .marquee-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
 
-        .reveal { opacity: 0; transform: translateY(80px); transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
-        .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-        .bento-card { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-        .bento-card:hover { transform: scale(1.02); z-index: 10; }
+        .bento-card { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease; }
+        .bento-card:hover { transform: translateY(-4px); z-index: 10; }
 
         .hero-bg { will-change: transform; transition: transform 0.1s linear; }
 
-        .diagonal-top { clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 100%); }
-        .diagonal-bottom { clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%); }
+        .diagonal-top { clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 100%); }
+        .diagonal-bottom { clip-path: polygon(0 0, 100% 0, 100% 96%, 0 100%); }
 
-        .display-text { font-size: clamp(3rem, 8vw, 7rem); line-height: 0.9; letter-spacing: -0.03em; }
-        .italic-accent { font-style: italic; color: var(--accent); font-weight: 400; }
-        
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .display-text { font-size: clamp(2.85rem, 7vw, 6.2rem); line-height: 0.94; letter-spacing: -0.03em; }
 
-        .ripple-btn { position: relative; overflow: hidden; transition: all 0.3s ease; }
-        .ripple-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-        .ripple { position: absolute; background: rgba(255, 255, 255, 0.5); border-radius: 50%; transform: scale(0); animation: ripple-anim 0.6s linear; pointer-events: none; }
+        .ripple-btn { position: relative; overflow: hidden; transition: all 0.25s ease; }
+        .ripple-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(0, 35, 102, 0.24); }
+        .ripple { position: absolute; background: rgba(255, 255, 255, 0.45); border-radius: 50%; transform: scale(0); animation: ripple-anim 0.6s linear; pointer-events: none; }
         @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
 
         .bg-img-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="bg-brand-offwhite text-brand-dark font-sans">
 
     @yield('content')
 
     <script>
-        // Hero Parallax
+        // Hero Parallax (respects reduced motion)
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const heroBg = document.getElementById('heroBg');
-        if (heroBg) {
+        if (heroBg && !prefersReducedMotion) {
             window.addEventListener('scroll', () => {
                 const scrolled = window.pageYOffset;
-                if (scrolled < window.innerHeight * 1.5) {
-                    heroBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+                if (scrolled < window.innerHeight * 1.4) {
+                    heroBg.style.transform = `translateY(${scrolled * 0.35}px)`;
                 }
-            });
+            }, { passive: true });
         }
-
-        // Scroll Reveal
-        const reveals = document.querySelectorAll('.reveal');
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('in-view');
-            });
-        }, { threshold: 0.1 });
-        reveals.forEach(reveal => revealObserver.observe(reveal));
 
         // Counter Animation
         const counters = document.querySelectorAll('.counter');
@@ -114,8 +80,13 @@
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const target = +entry.target.dataset.target;
+                    if (prefersReducedMotion || !target) {
+                        entry.target.innerText = target.toLocaleString() + '+';
+                        counterObserver.unobserve(entry.target);
+                        return;
+                    }
                     let count = 0;
-                    const increment = target / 2000;
+                    const increment = Math.max(1, target / 80);
                     const updateCount = () => {
                         if (count < target) {
                             count += increment;
@@ -129,22 +100,25 @@
                     counterObserver.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.5 });
+        }, { threshold: 0.4 });
         counters.forEach(c => counterObserver.observe(c));
 
         // Ripple Effect
-        document.querySelectorAll('.ripple-btn').forEach(btn => {
-            btn.addEventListener('click', function (e) {
-                const x = e.clientX - e.target.getBoundingClientRect().left;
-                const y = e.clientY - e.target.getBoundingClientRect().top;
-                let ripples = document.createElement('span');
-                ripples.classList.add('ripple');
-                ripples.style.left = x + 'px';
-                ripples.style.top = y + 'px';
-                this.appendChild(ripples);
-                setTimeout(() => ripples.remove(), 600);
+        if (!prefersReducedMotion) {
+            document.querySelectorAll('.ripple-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
             });
-        });
+        }
     </script>
     @include('frontend.partials.admin-edit-bar')
     @include('partials.inactivity-timer')

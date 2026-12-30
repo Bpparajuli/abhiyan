@@ -4,7 +4,7 @@
 @section('meta_description', 'Your estimated travel cost breakdown')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-3xl">
             <div class="text-center mb-8">
                 <h1 class="text-3xl font-bold text-gray-900">Your Travel Cost Estimate</h1>
@@ -13,11 +13,11 @@
             </div>
 
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <div class="bg-indigo-50 p-6 border-b">
+                <div class="bg-brand-beige p-6 border-b">
                     <div class="flex justify-between items-center">
                         <div>
                             <p class="text-gray-600">Total Estimated Cost</p>
-                            <p class="text-3xl font-bold text-indigo-600">${{ number_format($total, 2) }}</p>
+                            <p class="text-3xl font-bold text-brand-accent">${{ number_format($total, 2) }}</p>
                         </div>
                         <div class="text-right">
                             <p class="text-gray-600">Per Person</p>
@@ -47,7 +47,7 @@
                         </div>
                         <div class="flex justify-between items-center pt-3 text-lg font-bold">
                             <span>Total</span>
-                            <span class="text-indigo-600">${{ number_format($total, 2) }}</span>
+                            <span class="text-brand-accent">${{ number_format($total, 2) }}</span>
                         </div>
                     </div>
 
@@ -84,8 +84,8 @@
                             <textarea name="notes" rows="2" placeholder="Preferred dates or special requests..." class="w-full rounded-md border-gray-300 text-sm"></textarea>
 
                             <div class="flex justify-between items-center">
-                                <a href="{{ route('calculator.index') }}" class="text-indigo-600 hover:text-indigo-800 text-sm">← Recalculate</a>
-                                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">Request Custom Quote</button>
+                                <a href="{{ route('calculator.index') }}" class="text-brand-accent hover:text-brand-primary-dark text-sm">← Recalculate</a>
+                                <button type="submit" class="bg-brand-primary text-white px-6 py-2 rounded-lg hover:bg-brand-accent text-sm font-medium">Request Custom Quote</button>
                             </div>
                         </form>
                     </div>

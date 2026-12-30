@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
             $table->string('booking_number')->unique();
+            $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
             $table->string('customer_name');
             $table->string('customer_email');
             $table->string('customer_phone');
@@ -19,6 +20,8 @@ return new class extends Migration
             $table->date('travel_start_date');
             $table->date('travel_end_date');
             $table->integer('number_of_travelers')->default(1);
+            $table->string('currency', 3)->default('USD');
+            $table->decimal('exchange_rate', 14, 6)->default(1);
 
             // Items stored as JSON (combined for all product types)
             $table->json('items')->nullable();

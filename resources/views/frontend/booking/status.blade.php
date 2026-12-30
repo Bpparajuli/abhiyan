@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-2xl">
             <div class="bg-white rounded-lg shadow p-6">
                 <h1 class="text-2xl font-bold text-gray-900 mb-2">Check Booking Status</h1>
@@ -24,7 +24,7 @@
                         </div>
                     </div>
                     <button type="submit"
-                        class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Check Status</button>
+                        class="bg-brand-primary text-white px-6 py-2 rounded-lg hover:bg-brand-accent">Check Status</button>
                 </form>
 
                 @if (isset($booking))

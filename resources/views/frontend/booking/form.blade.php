@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-4xl">
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <div class="bg-indigo-600 px-6 py-4">
+                <div class="bg-brand-primary px-6 py-4">
                     <h1 class="text-xl font-semibold text-white">Book Your {{ ucfirst($type) }}</h1>
                 </div>
 
@@ -59,7 +59,7 @@
                             </div>
 
                             <button type="submit"
-                                class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold">
+                                class="w-full bg-brand-primary text-white py-3 rounded-lg hover:bg-brand-accent font-semibold">
                                 Confirm Booking
                             </button>
                         </div>

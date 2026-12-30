@@ -27,6 +27,7 @@ return new class extends Migration
                 ->default('draft');
 
             $table->timestamp('published_at')->nullable();
+            $table->json('translations')->nullable();
 
             $table->foreignId('created_by')->nullable()
                 ->constrained('users')->nullOnDelete();

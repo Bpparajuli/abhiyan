@@ -12,18 +12,43 @@ class HotelController extends Controller
     {
         $query = Hotel::active();
 
-        if ($request->city) {
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('city', 'like', "%{$term}%")
+                    ->orWhere('country', 'like', "%{$term}%")
+                    ->orWhere('description', 'like', "%{$term}%");
+            });
+        }
+
+        if ($request->filled('city')) {
             $query->byCity($request->city);
         }
 
-        if ($request->star) {
-            $query->byStar($request->star);
+        if ($request->filled('star')) {
+            $query->byStar((int) $request->star);
         }
 
-        $hotels = $query->latest()->paginate(12);
-        $cities = Hotel::active()->distinct()->pluck('city');
+        if ($request->filled('max_price')) {
+            $query->where('base_price_per_night', '<=', (float) $request->max_price);
+        }
 
-        return view('frontend.hotels.index', compact('hotels', 'cities'));
+        match ($request->input('sort')) {
+            'price_asc' => $query->orderBy('base_price_per_night', 'asc'),
+            'price_desc' => $query->orderBy('base_price_per_night', 'desc'),
+            'star_desc' => $query->orderBy('star_rating', 'desc'),
+            default => $query->latest(),
+        };
+
+        $hotels = $query->paginate(12)->withQueryString();
+        $featuredHotels = Hotel::active()->featured()->latest()->limit(8)->get();
+        if ($featuredHotels->isEmpty()) {
+            $featuredHotels = Hotel::active()->orderBy('star_rating', 'desc')->limit(6)->get();
+        }
+        $cities = Hotel::active()->whereNotNull('city')->where('city', '!=', '')->distinct()->orderBy('city')->pluck('city');
+
+        return view('frontend.hotels.index', compact('hotels', 'featuredHotels', 'cities'));
     }
 
     public function show($slug)
@@ -33,8 +58,12 @@ class HotelController extends Controller
         $nearbyHotels = Hotel::active()
             ->where('city', $hotel->city)
             ->where('id', '!=', $hotel->id)
-            ->limit(3)
+            ->limit(6)
             ->get();
+
+        if ($nearbyHotels->isEmpty()) {
+            $nearbyHotels = Hotel::active()->where('id', '!=', $hotel->id)->latest()->limit(6)->get();
+        }
 
         return view('frontend.hotels.show', compact('hotel', 'nearbyHotels'));
     }

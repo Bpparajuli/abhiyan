@@ -26,6 +26,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->boolean('is_featured')->default(false);
             $table->integer('display_order')->default(0);
+            $table->json('translations')->nullable();
             $table->timestamps();
 
             $table->index('parent_id');

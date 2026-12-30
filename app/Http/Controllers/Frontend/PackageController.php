@@ -13,6 +13,16 @@ class PackageController extends Controller
     {
         $query = Package::active()->with('destinations');
 
+        if ($request->filled('q')) {
+            $term = trim((string) $request->input('q'));
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('destination', 'like', "%{$term}%")
+                    ->orWhere('short_description', 'like', "%{$term}%")
+                    ->orWhere('category', 'like', "%{$term}%");
+            });
+        }
+
         if ($request->filled('destination')) {
             $destination = Destination::where('slug', $request->destination)
                 ->orWhere('name', $request->destination)
@@ -64,11 +74,29 @@ class PackageController extends Controller
             $query->where('difficulty_level', $request->difficulty);
         }
 
-        $packages = $query->latest()->paginate(12)->withQueryString();
-        $destinationOptions = Destination::treeOptions();
-        $categories = Package::active()->whereNotNull('category')->distinct()->pluck('category');
+        match ($request->input('sort')) {
+            'price_asc' => $query->orderByRaw('COALESCE(discount_price, price) ASC'),
+            'price_desc' => $query->orderByRaw('COALESCE(discount_price, price) DESC'),
+            'duration_asc' => $query->orderBy('duration_days', 'asc'),
+            default => $query->latest(),
+        };
 
-        return view('frontend.packages.index', compact('packages', 'destinationOptions', 'categories'));
+        $packages = $query->paginate(12)->withQueryString();
+        $featuredPackages = Package::active()->featured()->with('destinations')->latest()->limit(8)->get();
+        if ($featuredPackages->isEmpty()) {
+            $featuredPackages = Package::active()->with('destinations')->latest()->limit(6)->get();
+        }
+        $destinationOptions = Destination::treeOptions();
+        $categories = Package::active()->whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category');
+        $difficulties = Package::active()->whereNotNull('difficulty_level')->where('difficulty_level', '!=', '')->distinct()->orderBy('difficulty_level')->pluck('difficulty_level');
+
+        return view('frontend.packages.index', compact(
+            'packages',
+            'featuredPackages',
+            'destinationOptions',
+            'categories',
+            'difficulties'
+        ));
     }
 
     public function show($slug)
@@ -84,8 +112,12 @@ class PackageController extends Controller
             }, function ($query) use ($package) {
                 $query->where('destination', $package->destination);
             })
-            ->limit(3)
+            ->limit(6)
             ->get();
+
+        if ($relatedPackages->isEmpty()) {
+            $relatedPackages = Package::active()->where('id', '!=', $package->id)->latest()->limit(6)->get();
+        }
 
         return view('frontend.packages.show', compact('package', 'relatedPackages'));
     }

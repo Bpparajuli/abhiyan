@@ -87,7 +87,7 @@
         <div class="max-w-[1380px] mx-auto px-6 sm:px-8 lg:px-12 pt-16 md:pt-20 pb-8 relative z-10">
 
             {{-- Band 1: Brand Statement + Quiet Newsletter Dispatch --}}
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 pb-14 md:pb-16 border-b border-[#F4F1EA]/12 items-end">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 pb-14 md:pb-16 border-b border-[#F4F1EA]/15 items-end">
                 <div class="lg:col-span-7 space-y-5">
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-3 group ab-footer-focus">
                         @if ($siteLogo !== '')
@@ -280,7 +280,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="{{ $social['label'] }}"
-                                    class="w-10 h-10 rounded-full border border-[#F4F1EA]/18 text-[#B9C3D3] hover:text-[#F4F1EA] hover:border-[#6B9BF0] hover:bg-[#1C50A7]/25 transition inline-flex items-center justify-center ab-footer-focus">
+                                    class="w-10 h-10 rounded-full border border-[#F4F1EA]/20 text-[#B9C3D3] hover:text-[#F4F1EA] hover:border-[#6B9BF0] hover:bg-[#1C50A7]/25 transition inline-flex items-center justify-center ab-footer-focus">
                                     @switch($network)
                                         @case('facebook')
                                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

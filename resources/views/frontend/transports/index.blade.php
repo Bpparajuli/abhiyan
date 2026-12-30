@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4">
             <h1 class="text-3xl font-bold text-gray-900 mb-8">{{ content('transports.title') }}</h1>
 
@@ -29,7 +29,7 @@
                     </div>
                     <div class="flex items-end">
                         <button type="submit"
-                            class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Search</button>
+                            class="w-full bg-brand-primary text-white px-4 py-2 rounded-md hover:bg-brand-accent">Search</button>
                     </div>
                 </form>
             </div>
@@ -54,7 +54,7 @@
                                 </div>
                                 <div class="text-right">
                                     <span
-                                        class="text-2xl font-bold text-indigo-600">${{ number_format($transport->price_per_person) }}</span>
+                                        class="text-2xl font-bold text-brand-accent">${{ number_format($transport->price_per_person) }}</span>
                                     <p class="text-gray-500 text-sm">per person</p>
                                 </div>
                             </div>
@@ -82,7 +82,7 @@
                                     @endif
                                 </div>
                                 <a href="{{ route('transports.show', $transport->id) }}"
-                                    class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">View
+                                    class="bg-brand-primary text-white px-4 py-2 rounded-md hover:bg-brand-accent">View
                                     Details</a>
                             </div>
                         </div>

@@ -5,3 +5,201 @@
 [x-cloak] {
     display: none !important;
 }
+
+:root {
+    --primary: #002366;
+    --primary-dark: #001948;
+    --secondary: #285a34;
+    --secondary-dark: #1e4628;
+    --accent: #1c50a7;
+    --accent-light: #6B9BF0;
+    --beige: #F2EFE9;
+    --ivory: #F4F1EA;
+    --off-white: #FAFAFA;
+    --night: #070E1A;
+    --dark: #050A14;
+    --muted: #4B5B73;
+    --muted-dark: #B9C3D3;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Manrope', 'Inter', sans-serif;
+        color: var(--dark);
+        background-color: var(--off-white);
+    }
+
+    ::selection {
+        background-color: var(--primary);
+        color: var(--ivory);
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--beige);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 4px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--accent);
+        --tw-ring-color: rgba(28, 80, 167, 0.25);
+    }
+}
+
+@layer components {
+    /* Display & Accent Typography */
+    .ab-display {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+    }
+
+    .italic-accent {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--accent);
+    }
+
+    .surface-dark .italic-accent,
+    [data-surface="dark"] .italic-accent {
+        color: var(--accent-light);
+    }
+
+    .ab-text-shadow {
+        text-shadow: 0 2px 20px rgba(5, 10, 20, 0.72), 0 1px 4px rgba(5, 10, 20, 0.55);
+    }
+
+    /* Unified Image Scrims for Text Legibility */
+    .ab-scrim-hero {
+        background:
+            radial-gradient(ellipse at center, rgba(5, 10, 20, 0.42) 0%, rgba(5, 10, 20, 0.12) 65%),
+            linear-gradient(180deg, rgba(5, 10, 20, 0.72) 0%, rgba(5, 10, 20, 0.48) 46%, rgba(5, 10, 20, 0.92) 100%);
+    }
+
+    .ab-scrim-bottom {
+        background: linear-gradient(180deg, rgba(5, 10, 20, 0.08) 0%, rgba(5, 10, 20, 0.36) 45%, rgba(5, 10, 20, 0.94) 100%);
+    }
+
+    .ab-scrim-card-dark {
+        background: linear-gradient(180deg, rgba(5, 10, 20, 0.52) 0%, rgba(5, 10, 20, 0.78) 55%, rgba(5, 10, 20, 0.95) 100%);
+    }
+
+    .ab-scrim-card-light {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.94) 100%);
+    }
+
+    /* Brand Buttons */
+    .ab-btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-primary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-brand-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2;
+    }
+
+    .ab-btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-secondary px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-brand-secondary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2;
+    }
+
+    .ab-btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-brand-primary bg-transparent px-6 py-2.5 text-sm font-semibold text-brand-primary transition duration-200 hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2;
+    }
+
+    .ab-btn-light {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-ivory px-6 py-2.5 text-sm font-semibold text-brand-dark shadow-sm transition duration-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark;
+    }
+
+    .ab-btn-outline-light {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-brand-accent-light/60 bg-brand-dark/30 px-6 py-2.5 text-sm font-semibold text-brand-ivory transition duration-200 hover:border-brand-accent-light hover:bg-brand-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark;
+    }
+
+    /* Brand Card Outlines */
+    .ab-card {
+        @apply bg-white rounded-2xl border border-brand-primary/15 shadow-sm transition duration-300 hover:border-brand-accent/45 hover:shadow-xl;
+    }
+
+    .ab-carousel-card-light {
+        @apply rounded-[1.75rem] border-2 border-brand-primary/20 bg-white shadow-sm transition duration-300 hover:border-brand-accent hover:shadow-2xl focus-within:ring-2 focus-within:ring-brand-accent;
+    }
+
+    .ab-carousel-card-dark {
+        @apply rounded-[1.75rem] border-[1.5px] border-brand-accent-light/30 bg-brand-night shadow-lg transition duration-300 hover:border-brand-accent-light hover:shadow-2xl focus-within:ring-2 focus-within:ring-brand-accent-light;
+    }
+
+    /* Brand Carousel Controls */
+    .ab-carousel-track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .ab-carousel-track::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ab-carousel-btn-light {
+        @apply w-12 h-12 rounded-full border-[1.5px] border-brand-primary text-brand-primary bg-white/80 hover:bg-brand-primary hover:text-white disabled:opacity-35 disabled:hover:bg-white/80 disabled:hover:text-brand-primary inline-flex items-center justify-center transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2;
+    }
+
+    .ab-carousel-btn-dark {
+        @apply w-12 h-12 rounded-full border-[1.5px] border-brand-accent-light/60 text-brand-ivory bg-brand-dark/50 hover:bg-brand-accent hover:border-brand-accent hover:text-white disabled:opacity-35 disabled:hover:bg-brand-dark/50 inline-flex items-center justify-center transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark;
+    }
+
+    .ab-dot-light {
+        @apply h-2 rounded-full transition-all duration-300 bg-brand-primary/25 hover:bg-brand-primary/50;
+    }
+
+    .ab-dot-light.is-active {
+        @apply w-7 bg-brand-primary;
+    }
+
+    .ab-dot-dark {
+        @apply h-2 rounded-full transition-all duration-300 bg-brand-ivory/25 hover:bg-brand-ivory/50;
+    }
+
+    .ab-dot-dark.is-active {
+        @apply w-7 bg-brand-accent-light;
+    }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .marquee-track,
+    .animate-float,
+    .reveal-text {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+}

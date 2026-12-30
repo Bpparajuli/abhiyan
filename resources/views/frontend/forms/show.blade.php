@@ -3,7 +3,7 @@
 @section('title', $form->name)
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-2xl">
             <div class="bg-white rounded-lg shadow p-8">
                 <h1 class="text-2xl font-bold text-gray-900">{{ $form->name }}</h1>
@@ -28,7 +28,7 @@
                             @endif
                         </div>
                     @endforeach
-                    <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700">Submit</button>
+                    <button type="submit" class="w-full bg-brand-primary text-white py-3 rounded-lg font-semibold hover:bg-brand-accent">Submit</button>
                 </form>
             </div>
         </div>

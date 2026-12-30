@@ -3,14 +3,29 @@
 namespace App\Services;
 
 use App\Models\Content\Menu;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class MenuService
 {
-    public function getMenu(string $location)
+    /**
+     * Retrieve an active menu as a lightweight plain object tree.
+     * Only plain arrays are cached so Laravel 13's `serializable_classes => false`
+     * never deserializes into __PHP_Incomplete_Class on database/file/redis stores.
+     */
+    public function getMenu(string $location): ?object
     {
-        return Cache::remember('menu_' . $location, 3600, function () use ($location) {
-            return Menu::active()
+        $cacheKey = 'menu_' . $location;
+
+        try {
+            $payload = Cache::get($cacheKey);
+        } catch (\Throwable $e) {
+            $payload = null;
+        }
+
+        // Self-heal missing or legacy serialized-model cache entries.
+        if (!is_array($payload) || ($payload['v'] ?? null) !== 2) {
+            $menu = Menu::active()
                 ->byLocation($location)
                 ->with(['items' => function ($query) {
                     $query->active()->orderBy('order');
@@ -18,6 +33,57 @@ class MenuService
                     $query->active()->orderBy('order');
                 }])
                 ->first();
+
+            $payload = [
+                'v' => 2,
+                'menu' => $menu ? [
+                    'id' => $menu->id,
+                    'name' => $menu->name,
+                    'location' => $menu->location,
+                    'items' => $menu->items->map(fn ($item) => $this->serializeItem($item))->values()->all(),
+                ] : null,
+            ];
+
+            Cache::put($cacheKey, $payload, 3600);
+        }
+
+        if (empty($payload['menu']) || !is_array($payload['menu'])) {
+            return null;
+        }
+
+        return (object) [
+            'id' => $payload['menu']['id'] ?? null,
+            'name' => $payload['menu']['name'] ?? '',
+            'location' => $payload['menu']['location'] ?? $location,
+            'items' => $this->hydrateItems((array) ($payload['menu']['items'] ?? [])),
+        ];
+    }
+
+    protected function serializeItem($item): array
+    {
+        return [
+            'id' => $item->id,
+            'label' => (string) $item->label,
+            'url' => (string) $item->url,
+            'target' => (string) ($item->target ?: '_self'),
+            'icon' => (string) ($item->icon ?? ''),
+            'children' => $item->relationLoaded('children')
+                ? $item->children->map(fn ($child) => $this->serializeItem($child))->values()->all()
+                : [],
+        ];
+    }
+
+    protected function hydrateItems(array $items): Collection
+    {
+        return collect($items)->map(function (array $row) {
+            return (object) [
+                'id' => $row['id'] ?? null,
+                'label' => (string) ($row['label'] ?? ''),
+                'url' => (string) ($row['url'] ?? '#'),
+                'target' => (string) ($row['target'] ?? '_self'),
+                'icon' => (string) ($row['icon'] ?? ''),
+                'children' => $this->hydrateItems((array) ($row['children'] ?? [])),
+            ];
         });
     }
 

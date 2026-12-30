@@ -365,4 +365,45 @@ class CmsEditorRedesignTest extends TestCase
             ->assertSee('Locate')
             ->assertDontSee('ckeditor', false);
     }
+
+    public function test_homepage_and_menu_cache_work_with_database_serialization_and_self_heal(): void
+    {
+        config(['cache.default' => 'database', 'cache.serializable_classes' => false]);
+        Cache::forgetDriver('database');
+
+        $menu = \App\Models\Content\Menu::create([
+            'name' => 'Header Nav',
+            'location' => 'header',
+            'is_active' => true,
+        ]);
+        \App\Models\Content\MenuItem::create([
+            'menu_id' => $menu->id,
+            'label' => 'Cached Trek Link',
+            'url' => '/packages',
+            'target' => '_self',
+            'order' => 1,
+            'is_active' => true,
+        ]);
+
+        // Cold request populates cache with plain arrays only
+        $this->get('/')->assertOk()->assertSee('Cached Trek Link');
+
+        // Second request hits serialized database cache (must NOT throw __PHP_Incomplete_Class)
+        $this->get('/')->assertOk()->assertSee('Cached Trek Link');
+        $this->get('/packages')->assertOk()->assertSee('Cached Trek Link');
+
+        // Poison cache entries with serialized Collection to simulate legacy Laravel cache rows
+        $poison = serialize(collect(['legacy']));
+        \Illuminate\Support\Facades\DB::table('cache')->updateOrInsert(
+            ['key' => config('cache.prefix') . 'frontend_home_catalog'],
+            ['value' => $poison, 'expiration' => time() + 300]
+        );
+        \Illuminate\Support\Facades\DB::table('cache')->updateOrInsert(
+            ['key' => config('cache.prefix') . 'menu_header'],
+            ['value' => $poison, 'expiration' => time() + 300]
+        );
+
+        // Must self-heal cleanly with HTTP 200
+        $this->get('/')->assertOk()->assertSee('Cached Trek Link');
+    }
 }

@@ -3,16 +3,16 @@
 @section('title', 'Quote #' . $quote->quote_number)
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-3xl">
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <div class="bg-indigo-700 text-white p-6 flex flex-wrap justify-between items-center gap-3">
+                <div class="bg-brand-primary-dark text-white p-6 flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <p class="text-indigo-200 text-sm">{{ config('finance.company.name', 'Abhiyan Travel Agency') }}</p>
+                        <p class="text-brand-ivory/90 text-sm">{{ config('finance.company.name', 'Abhiyan Travel Agency') }}</p>
                         <h1 class="text-2xl font-bold">{{ $quote->title }}</h1>
-                        <p class="text-sm text-indigo-100 mt-1">Quote #{{ $quote->quote_number }} • Prepared for {{ $quote->customer_name }}</p>
+                        <p class="text-sm text-brand-ivory/90 mt-1">Quote #{{ $quote->quote_number }} • Prepared for {{ $quote->customer_name }}</p>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-indigo-800 uppercase">{{ $quote->status }}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-brand-primary uppercase">{{ $quote->status }}</span>
                 </div>
 
                 <div class="p-6 space-y-6">
@@ -53,7 +53,7 @@
                             @if ($quote->discount > 0)
                                 <tr><td colspan="3" class="py-2 text-right text-green-700">Discount</td><td class="py-2 text-right text-green-700">-{{ $quote->currency }} {{ number_format((float) $quote->discount, 2) }}</td></tr>
                             @endif
-                            <tr class="border-t font-bold text-lg"><td colspan="3" class="py-3 text-right">Total</td><td class="py-3 text-right text-indigo-700">{{ $quote->currency }} {{ number_format((float) $quote->total_amount, 2) }}</td></tr>
+                            <tr class="border-t font-bold text-lg"><td colspan="3" class="py-3 text-right">Total</td><td class="py-3 text-right text-brand-primary">{{ $quote->currency }} {{ number_format((float) $quote->total_amount, 2) }}</td></tr>
                         </tfoot>
                     </table>
 

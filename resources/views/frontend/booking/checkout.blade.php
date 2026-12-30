@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4">
             <h1 class="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
 
@@ -103,17 +103,17 @@
                             </div>
                             <div class="flex justify-between font-bold text-lg border-t pt-2">
                                 <span>Total:</span>
-                                <span id="total" class="text-indigo-600">$0</span>
+                                <span id="total" class="text-brand-accent">$0</span>
                             </div>
                         </div>
 
                         <button type="submit" form="bookingForm"
-                            class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold">
+                            class="w-full mt-6 bg-brand-primary text-white py-3 rounded-lg hover:bg-brand-accent font-semibold">
                             Confirm Booking
                         </button>
 
                         <div class="mt-4 text-center">
-                            <a href="{{ route('packages.index') }}" class="text-indigo-600 hover:text-indigo-800 text-sm">+
+                            <a href="{{ route('packages.index') }}" class="text-brand-accent hover:text-brand-primary-dark text-sm">+
                                 Add more items</a>
                         </div>
                     </div>

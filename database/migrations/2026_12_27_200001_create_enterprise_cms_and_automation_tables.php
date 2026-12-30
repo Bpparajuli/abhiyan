@@ -82,34 +82,10 @@ return new class extends Migration
 
             $table->index(['event', 'is_active']);
         });
-
-        // Add multi-language JSON translations column cleanly to core CMS/travel tables.
-        foreach (['pages', 'blog_posts', 'packages', 'destinations'] as $tableName) {
-            if (Schema::hasTable($tableName)) {
-                Schema::table($tableName, function (Blueprint $table) use ($tableName) {
-                    if (!Schema::hasColumn($tableName, 'translations')) {
-                        $table->json('translations')->nullable();
-                    }
-                });
-            }
-        }
-
-        // Convert users.role enum to string so the 'customer' self-service portal role works everywhere.
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('role', 30)->default('staff')->change();
-        });
     }
 
     public function down(): void
     {
-        foreach (['pages', 'blog_posts', 'packages', 'destinations'] as $tableName) {
-            if (Schema::hasTable($tableName) && Schema::hasColumn($tableName, 'translations')) {
-                Schema::table($tableName, function (Blueprint $table) {
-                    $table->dropColumn('translations');
-                });
-            }
-        }
-
         Schema::dropIfExists('automation_rules');
         Schema::dropIfExists('newsletter_subscribers');
         Schema::dropIfExists('form_submissions');

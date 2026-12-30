@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4">
             <div class="bg-white rounded-lg shadow overflow-hidden">
                 <img src="{{ $transport->featured_image_url }}" alt="{{ $transport->name }}"
@@ -81,7 +81,7 @@
                         <div class="flex justify-between items-center">
                             <div>
                                 <span class="text-gray-500">Price per person</span>
-                                <div class="text-3xl font-bold text-indigo-600">
+                                <div class="text-3xl font-bold text-brand-accent">
                                     ${{ number_format($transport->price_per_person) }}</div>
                             </div>
                             @if ($transport->private_price)
@@ -92,7 +92,7 @@
                                 </div>
                             @endif
                             <button onclick="addToCart('transport', {{ $transport->id }})"
-                                class="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold">
+                                class="w-full bg-brand-primary text-white py-3 rounded-lg hover:bg-brand-accent font-semibold">
                                 Add to Cart - Book Now
                             </button>
                         </div>

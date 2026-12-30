@@ -12,22 +12,31 @@ class BlogController extends Controller
     {
         $query = BlogPost::published();
 
-        if ($request->category) {
+        if ($request->filled('category')) {
             $query->where('category', $request->category);
         }
 
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', "%{$request->search}%")
-                    ->orWhere('content', 'like', "%{$request->search}%");
+        if ($request->filled('search')) {
+            $term = trim((string) $request->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('title', 'like', "%{$term}%")
+                    ->orWhere('excerpt', 'like', "%{$term}%")
+                    ->orWhere('content', 'like', "%{$term}%");
             });
         }
 
-        $posts = $query->orderBy('published_at', 'desc')->paginate(12);
-        $categories = BlogPost::published()->distinct()->pluck('category')->filter();
+        match ($request->input('sort')) {
+            'popular' => $query->orderBy('views', 'desc'),
+            'oldest' => $query->orderBy('published_at', 'asc'),
+            default => $query->orderBy('published_at', 'desc'),
+        };
+
+        $posts = $query->paginate(12)->withQueryString();
+        $featuredPosts = BlogPost::published()->orderBy('views', 'desc')->orderBy('published_at', 'desc')->limit(6)->get();
+        $categories = BlogPost::published()->whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category');
         $recentPosts = BlogPost::published()->latest('published_at')->limit(5)->get();
 
-        return view('frontend.blog.index', compact('posts', 'categories', 'recentPosts'));
+        return view('frontend.blog.index', compact('posts', 'featuredPosts', 'categories', 'recentPosts'));
     }
 
     public function show($slug)
@@ -38,8 +47,12 @@ class BlogController extends Controller
         $relatedPosts = BlogPost::published()
             ->where('category', $post->category)
             ->where('id', '!=', $post->id)
-            ->limit(3)
+            ->limit(6)
             ->get();
+
+        if ($relatedPosts->isEmpty()) {
+            $relatedPosts = BlogPost::published()->where('id', '!=', $post->id)->latest('published_at')->limit(6)->get();
+        }
 
         return view('frontend.blog.show', compact('post', 'relatedPosts'));
     }

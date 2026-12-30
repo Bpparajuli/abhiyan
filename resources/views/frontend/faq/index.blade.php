@@ -5,7 +5,7 @@
     cancellations, and more.')
 
 @section('content')
-    <div class="bg-gray-100 min-h-screen py-12">
+    <div class="bg-brand-offwhite min-h-screen py-12">
         <div class="container mx-auto px-4 max-w-4xl">
             <div class="text-center mb-8">
                 <h1 class="text-3xl font-bold text-gray-900">{{ content('faqs.title') }}</h1>
@@ -38,11 +38,11 @@
                 </div>
             @endforeach
 
-            <div class="bg-indigo-50 rounded-lg p-6 text-center mt-8">
+            <div class="bg-brand-beige rounded-lg p-6 text-center mt-8">
                 <h3 class="text-lg font-semibold mb-2">Still have questions?</h3>
                 <p class="text-gray-600 mb-4">Can't find the answer you're looking for? Please contact our support team.</p>
                 <a href="{{ route('contact') }}"
-                    class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Contact Us</a>
+                    class="bg-brand-primary text-white px-6 py-2 rounded-lg hover:bg-brand-accent">Contact Us</a>
             </div>
         </div>
     </div>
