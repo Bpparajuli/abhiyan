@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Content;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PhotoRequest;
 use App\Models\Content\Photo;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
@@ -54,7 +55,12 @@ class PhotoController extends Controller
 
             $data['image_path'] = $path;
             $data['thumbnail_path'] = $thumbnailPath;
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('image_selected'))) {
+            $thumbCandidate = 'media/thumbs/' . basename($selected);
+            $data['image_path'] = $selected;
+            $data['thumbnail_path'] = Storage::disk('public')->exists($thumbCandidate) ? $thumbCandidate : $selected;
         }
+        unset($data['image'], $data['image_selected']);
 
         $data['uploaded_by'] = auth()->id();
         $data['is_featured'] = $request->has('is_featured');
@@ -77,13 +83,8 @@ class PhotoController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            // Delete old images
-            if ($photo->image_path) {
-                Storage::disk('public')->delete($photo->image_path);
-            }
-            if ($photo->thumbnail_path) {
-                Storage::disk('public')->delete($photo->thumbnail_path);
-            }
+            app(MediaLibraryService::class)->safeDeletePublicFile($photo->image_path);
+            app(MediaLibraryService::class)->safeDeletePublicFile($photo->thumbnail_path);
 
             $image = $request->file('image');
             $path = $image->store('photos', 'public');
@@ -100,7 +101,14 @@ class PhotoController extends Controller
 
             $data['image_path'] = $path;
             $data['thumbnail_path'] = $thumbnailPath;
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('image_selected'))) {
+            app(MediaLibraryService::class)->safeDeletePublicFile($photo->image_path);
+            app(MediaLibraryService::class)->safeDeletePublicFile($photo->thumbnail_path);
+            $thumbCandidate = 'media/thumbs/' . basename($selected);
+            $data['image_path'] = $selected;
+            $data['thumbnail_path'] = Storage::disk('public')->exists($thumbCandidate) ? $thumbCandidate : $selected;
         }
+        unset($data['image'], $data['image_selected']);
 
         $data['is_featured'] = $request->has('is_featured');
         $data['is_active'] = $request->has('is_active');
@@ -130,12 +138,8 @@ class PhotoController extends Controller
     {
         $photo = Photo::withTrashed()->findOrFail($id);
 
-        if ($photo->image_path) {
-            Storage::disk('public')->delete($photo->image_path);
-        }
-        if ($photo->thumbnail_path) {
-            Storage::disk('public')->delete($photo->thumbnail_path);
-        }
+        app(MediaLibraryService::class)->safeDeletePublicFile($photo->image_path);
+        app(MediaLibraryService::class)->safeDeletePublicFile($photo->thumbnail_path);
 
         $photo->forceDelete();
 

@@ -21,13 +21,14 @@ class HotelRequest extends FormRequest
             'star_rating' => 'required|integer|min:1|max:5',
             'description' => 'required|string',
             'base_price_per_night' => 'required|numeric|min:0',
-            'featured_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'featured_image' => 'required_without:featured_image_selected|nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'featured_image_selected' => 'nullable|string|max:255',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
         ];
 
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
-            $rules['featured_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048';
+            $rules['featured_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096';
         }
 
         return $rules;

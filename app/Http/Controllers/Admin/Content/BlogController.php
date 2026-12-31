@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin\Content;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BlogPostRequest;
 use App\Models\Content\BlogPost;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
@@ -45,7 +45,10 @@ class BlogController extends Controller
 
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         $data['author_id'] = auth()->id();
         $data['tags'] = $request->tags ?? [];
@@ -71,11 +74,13 @@ class BlogController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('featured_image')) {
-            if ($blog->featured_image) {
-                Storage::disk('public')->delete($blog->featured_image);
-            }
+            app(MediaLibraryService::class)->safeDeletePublicFile($blog->featured_image);
             $data['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            app(MediaLibraryService::class)->safeDeletePublicFile($blog->featured_image);
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         $data['tags'] = $request->tags ?? [];
 
@@ -107,9 +112,7 @@ class BlogController extends Controller
     public function forceDelete($id)
     {
         $post = BlogPost::withTrashed()->findOrFail($id);
-        if ($post->featured_image) {
-            Storage::disk('public')->delete($post->featured_image);
-        }
+        app(MediaLibraryService::class)->safeDeletePublicFile($post->featured_image);
         $post->forceDelete();
         return redirect()->route('admin.blog.index')
             ->with('success', 'Blog post permanently deleted.');

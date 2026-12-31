@@ -60,8 +60,10 @@
 
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
-                    <input type="file" name="featured_image" accept="image/*" required class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Recommended: 1200x800px</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'hint' => 'Select from gallery or upload directly. Recommended: 1200x800px',
+                    ])
                 </div>
             </div>
         </div>

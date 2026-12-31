@@ -119,11 +119,11 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
-                    @if($transport->featured_image)
-                        <img src="{{ $transport->featured_image_url }}" class="w-full h-32 object-cover rounded mb-3">
-                    @endif
-                    <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Leave empty to keep the current image. Recommended size: 1200x800px</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'currentUrl' => $transport->featured_image ? $transport->featured_image_url : null,
+                        'hint' => 'Leave empty to keep the current image. Recommended size: 1200x800px',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

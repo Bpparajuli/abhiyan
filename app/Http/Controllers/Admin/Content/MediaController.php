@@ -4,15 +4,22 @@ namespace App\Http\Controllers\Admin\Content;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
+    public function __construct(private readonly MediaLibraryService $mediaService)
+    {
+    }
+
     public function index(Request $request)
     {
+        // Auto-discover any photos present in storage/app/public, public/uploads, or public/images.
+        $this->mediaService->syncDiskFolders();
+
         $query = Media::query();
 
         if ($request->filled('q')) {
@@ -21,7 +28,8 @@ class MediaController extends Controller
                 $sub->where('filename', 'like', "%{$q}%")
                     ->orWhere('title', 'like', "%{$q}%")
                     ->orWhere('alt', 'like', "%{$q}%")
-                    ->orWhere('folder', 'like', "%{$q}%");
+                    ->orWhere('folder', 'like', "%{$q}%")
+                    ->orWhere('path', 'like', "%{$q}%");
             });
         }
 
@@ -29,22 +37,44 @@ class MediaController extends Controller
             $query->where('folder', $request->get('folder'));
         }
 
-        $media = $query->latest()->paginate(24)->withQueryString();
-        $folders = Media::query()->distinct()->pluck('folder')->filter()->values();
+        $media = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(36)->withQueryString();
+        $folderCounts = Media::query()
+            ->selectRaw('folder, COUNT(*) as total')
+            ->groupBy('folder')
+            ->orderBy('folder')
+            ->pluck('total', 'folder');
+        $folders = $folderCounts->keys()->filter()->values();
+        $totalCount = (int) $folderCounts->sum();
 
         $usageMap = [];
         foreach ($media as $item) {
-            $usageMap[$item->id] = $this->findUsages($item->path);
+            $usageMap[$item->id] = ($item->disk ?: 'public') === 'public'
+                ? $this->mediaService->findUsages($item->path)
+                : [];
         }
 
-        return view('admin.content.media.index', compact('media', 'folders', 'usageMap'));
+        return view('admin.content.media.index', compact('media', 'folders', 'folderCounts', 'totalCount', 'usageMap'));
     }
 
     /**
-     * JSON endpoint backing the visual Media Picker modal in Site Editor & Page Builder.
+     * Manual rescan trigger after dropping files directly into server folders.
+     */
+    public function sync()
+    {
+        $added = $this->mediaService->syncDiskFolders();
+
+        return back()->with('success', $added > 0
+            ? "Synced {$added} new image(s) from your storage and upload folders."
+            : 'All folder images are already synced in Media Library.');
+    }
+
+    /**
+     * JSON endpoint backing the visual Media Picker modal everywhere in Admin.
      */
     public function picker(Request $request)
     {
+        $this->mediaService->syncDiskFolders();
+
         $query = Media::query();
 
         if ($request->filled('q')) {
@@ -53,7 +83,8 @@ class MediaController extends Controller
                 $sub->where('filename', 'like', "%{$q}%")
                     ->orWhere('title', 'like', "%{$q}%")
                     ->orWhere('alt', 'like', "%{$q}%")
-                    ->orWhere('folder', 'like', "%{$q}%");
+                    ->orWhere('folder', 'like', "%{$q}%")
+                    ->orWhere('path', 'like', "%{$q}%");
             });
         }
 
@@ -61,24 +92,38 @@ class MediaController extends Controller
             $query->where('folder', $request->get('folder'));
         }
 
-        $items = $query->latest()->paginate(24);
-        $folders = Media::query()->distinct()->pluck('folder')->filter()->values();
+        $items = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(24);
+        $folderCounts = Media::query()
+            ->selectRaw('folder, COUNT(*) as total')
+            ->groupBy('folder')
+            ->orderBy('folder')
+            ->pluck('total', 'folder');
 
         return response()->json([
-            'items' => collect($items->items())->map(fn (Media $m) => [
-                'id' => $m->id,
-                'filename' => $m->filename,
-                'path' => $m->path,
-                'url' => $m->url,
-                'alt' => $m->alt ?? '',
-                'folder' => $m->folder ?? 'general',
-                'width' => $m->width,
-                'height' => $m->height,
-                'size' => $m->formatted_size,
-            ])->values(),
-            'folders' => $folders,
+            'items' => collect($items->items())->map(fn (Media $m) => $this->serializeMedia($m))->values(),
+            'folders' => $folderCounts->keys()->filter()->values(),
+            'folder_counts' => $folderCounts,
+            'total' => $items->total(),
             'current_page' => $items->currentPage(),
             'last_page' => $items->lastPage(),
+        ]);
+    }
+
+    /**
+     * Ensure a selected gallery item (even from public/uploads or public/images)
+     * has a ready-to-use copy on the `public` storage disk and return it as JSON.
+     */
+    public function select(Request $request)
+    {
+        $request->validate([
+            'media_id' => 'required|integer|exists:media,id',
+        ]);
+
+        $media = Media::findOrFail((int) $request->input('media_id'));
+        $publicMedia = $this->mediaService->ensureMediaOnPublicDisk($media);
+
+        return response()->json([
+            'item' => $this->serializeMedia($publicMedia),
         ]);
     }
 
@@ -115,17 +160,7 @@ class MediaController extends Controller
                 'created_by' => auth()->id(),
             ]);
 
-            $uploaded[] = [
-                'id' => $media->id,
-                'filename' => $media->filename,
-                'path' => $media->path,
-                'url' => $media->url,
-                'alt' => $media->alt ?? '',
-                'folder' => $media->folder,
-                'width' => $media->width,
-                'height' => $media->height,
-                'size' => $media->formatted_size,
-            ];
+            $uploaded[] = $this->serializeMedia($media);
         }
 
         if ($request->expectsJson()) {
@@ -158,82 +193,43 @@ class MediaController extends Controller
 
     public function destroy(Media $media)
     {
-        $usages = $this->findUsages($media->path);
+        $disk = $media->disk ?: 'public';
 
-        if (!empty($usages)) {
-            return back()->with('error', 'This image is in use (' . implode(', ', $usages) . ') and cannot be deleted. Change or remove it from those locations first.');
+        if ($disk === 'public') {
+            $usages = $this->mediaService->findUsages($media->path);
+            if (!empty($usages)) {
+                return back()->with('error', 'This image is in use (' . implode(', ', $usages) . ') and cannot be deleted. Change or remove it from those locations first.');
+            }
         }
 
+        $absPath = $this->mediaService->absolutePath($media);
         $media->delete();
 
-        if ($media->path && Storage::disk($media->disk ?: 'public')->exists($media->path)) {
-            Storage::disk($media->disk ?: 'public')->delete($media->path);
+        if ($disk === 'public') {
+            if ($media->path && Storage::disk('public')->exists($media->path)) {
+                Storage::disk('public')->delete($media->path);
+            }
+        } elseif ($absPath && File::exists($absPath)) {
+            File::delete($absPath);
         }
 
         return back()->with('success', 'Image deleted.');
     }
 
-    /**
-     * Find places referencing a media path so deletion stays safe.
-     *
-     * @return array<int,string>
-     */
-    protected function findUsages(string $path): array
+    private function serializeMedia(Media $m): array
     {
-        $usages = [];
-
-        if (\App\Models\SiteContent::where('value', $path)->exists()) {
-            $usages[] = 'website content';
-        }
-
-        $checks = [
-            ['packages', 'featured_image'],
-            ['packages', 'social_image'],
-            ['destinations', 'featured_image'],
-            ['blog_posts', 'featured_image'],
-            ['transports', 'featured_image'],
-            ['hotels', 'featured_image'],
-            ['rentals', 'featured_image'],
-            ['guide_profiles', 'profile_image'],
-            ['testimonials', 'customer_photo'],
-            ['photos', 'image_path'],
-            ['photos', 'thumbnail_path'],
+        return [
+            'id' => $m->id,
+            'filename' => $m->filename,
+            'path' => $m->path,
+            'disk' => $m->disk ?: 'public',
+            'source' => $m->source_label,
+            'url' => $m->url,
+            'alt' => $m->alt ?? '',
+            'folder' => $m->folder ?? 'general',
+            'width' => $m->width,
+            'height' => $m->height,
+            'size' => $m->formatted_size,
         ];
-
-        foreach ($checks as [$table, $column]) {
-            if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
-                try {
-                    if (DB::table($table)->where($column, $path)->exists()) {
-                        $usages[] = str_replace('_', ' ', $table);
-                    }
-                } catch (\Throwable $e) {
-                    // ignore unexpected table errors
-                }
-            }
-        }
-
-        $jsonChecks = [
-            ['packages', 'gallery_images'],
-            ['destinations', 'gallery_images'],
-            ['pages', 'sections'],
-        ];
-
-        foreach ($jsonChecks as [$table, $column]) {
-            if (Schema::hasTable($table) && Schema::hasColumn($table, $column)) {
-                try {
-                    foreach (DB::table($table)->whereNotNull($column)->pluck($column) as $raw) {
-                        $normalized = str_replace('\\/', '/', (string) $raw);
-                        if (str_contains($normalized, $path)) {
-                            $usages[] = str_replace('_', ' ', $table);
-                            break;
-                        }
-                    }
-                } catch (\Throwable $e) {
-                    // ignore
-                }
-            }
-        }
-
-        return array_values(array_unique($usages));
     }
 }

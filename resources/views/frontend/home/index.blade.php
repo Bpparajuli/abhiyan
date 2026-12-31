@@ -4,6 +4,12 @@
     @php
         $siteName = trim((string) content('site.name', 'Abhiyan')) ?: 'Abhiyan';
         $siteLogo = trim((string) content('site.logo', ''));
+        $rawPlanLink = trim((string) content('home.hero.button_link', route('calculator.index')));
+        $rawPlanText = trim((string) content('home.hero.button_text', 'Plan My Journey')) ?: 'Plan My Journey';
+        $isCheckoutLink = $rawPlanLink === '/booking/checkout' || rtrim($rawPlanLink, '/') === rtrim(route('booking.checkout'), '/');
+        $planJourneyUrl = ($rawPlanLink === '' || $rawPlanLink === '#' || ($isCheckoutLink && empty(session('booking_cart', []))))
+            ? route('calculator.index')
+            : $rawPlanLink;
         $fallbackNav = [
             ['label' => 'Packages', 'url' => route('packages.index'), 'active' => request()->routeIs('packages.*')],
             ['label' => 'Destinations', 'url' => route('destinations.index'), 'active' => request()->routeIs('destinations.*')],
@@ -16,6 +22,15 @@
     @endphp
 
     <!-- Floating Brand Navigation -->
+    @if (session('success') || session('error'))
+        <div x-data="{ show: true }" x-show="show" x-cloak
+            class="fixed top-24 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-lg rounded-2xl border px-4 py-3 shadow-xl flex items-center justify-between gap-3 text-sm font-medium {{ session('error') ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900' }}"
+            role="status">
+            <span>{{ session('error') ?? session('success') }}</span>
+            <button type="button" @click="show = false" aria-label="Dismiss message"
+                class="shrink-0 w-7 h-7 rounded-full hover:bg-black/5 flex items-center justify-center text-current font-bold">&times;</button>
+        </div>
+    @endif
     <nav x-data="{ mobileNav: false }" class="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[1440px]">
         <div class="glass-light rounded-full px-5 sm:px-8 py-3 flex items-center justify-between shadow-[0_12px_40px_rgba(0,35,102,0.14)]">
             <a href="{{ route('home') }}"
@@ -73,9 +88,9 @@
                         </div>
                     </div>
                 @endauth
-                <a href="{{ content('home.hero.button_link', route('booking.checkout')) }}"
+                <a href="{{ $planJourneyUrl }}"
                     class="ab-btn-primary !py-2.5 !px-5 text-xs sm:text-sm ripple-btn hidden sm:inline-flex">
-                    {{ content('home.hero.button_text') }}
+                    {{ $rawPlanText }}
                 </a>
                 <button type="button" @click="mobileNav = !mobileNav"
                     aria-label="Toggle Menu"
@@ -106,7 +121,7 @@
                 @else
                     <a href="{{ route('login') }}" class="ab-btn-outline flex-1 !py-2">Login</a>
                 @endauth
-                <a href="{{ content('home.hero.button_link', route('booking.checkout')) }}" class="ab-btn-primary flex-1 !py-2">{{ content('home.hero.button_text') }}</a>
+                <a href="{{ $planJourneyUrl }}" class="ab-btn-primary flex-1 !py-2">{{ $rawPlanText }}</a>
             </div>
         </div>
     </nav>
@@ -907,7 +922,7 @@
                 @else
                     <a href="{{ route('blog.index') }}" class="lg:col-span-2 group block">
                         <div class="relative h-[420px] rounded-[2rem] overflow-hidden border border-brand-primary/15">
-                            <img src="{{ asset('storage/images/blog-placeholder.jpg') }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Everest guide">
+                            <img src="{{ asset('images/blog-placeholder.jpg') }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="Everest guide">
                             <div class="absolute inset-0 ab-scrim-bottom"></div>
                             <div class="absolute inset-x-0 bottom-0 p-7 sm:p-9">
                                 <div class="text-xs text-brand-accent-light font-semibold uppercase tracking-[0.14em] mb-2">Trekking &bull; 5 Min Read</div>

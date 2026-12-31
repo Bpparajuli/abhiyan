@@ -92,7 +92,10 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
-                    <input type="file" name="featured_image" accept="image/*" required class="mt-1 block w-full text-sm">
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'hint' => 'Select from gallery or upload a hotel photo.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

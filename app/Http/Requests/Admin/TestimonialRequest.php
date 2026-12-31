@@ -18,7 +18,8 @@ class TestimonialRequest extends FormRequest
             'location' => 'nullable|string|max:255',
             'testimonial' => 'required|string',
             'rating' => 'required|integer|min:1|max:5',
-            'customer_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'customer_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'customer_photo_selected' => 'nullable|string|max:255',
             'is_featured' => 'boolean',
         ];
     }

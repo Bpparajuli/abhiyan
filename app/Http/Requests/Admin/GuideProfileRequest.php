@@ -25,12 +25,15 @@ class GuideProfileRequest extends FormRequest
             'hourly_rate' => 'nullable|numeric|min:0',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
-            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'portfolio_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'profile_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'profile_image_selected' => 'nullable|string|max:255',
+            'portfolio_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'portfolio_images_selected' => 'nullable|array',
+            'portfolio_images_selected.*' => 'string|max:255',
         ];
 
         if ($this->isMethod('POST')) {
-            $rules['profile_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048';
+            $rules['profile_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096';
         }
 
         return $rules;

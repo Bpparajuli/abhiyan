@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin\Travel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\HotelRequest;
 use App\Models\Travel\Hotel;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class HotelController extends Controller
@@ -38,7 +38,10 @@ class HotelController extends Controller
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')
                 ->store('hotels', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         $data['amenities'] = $request->amenities ?? [];
         $data['room_types'] = $request->room_types ? json_decode($request->room_types, true) : [];
@@ -62,12 +65,14 @@ class HotelController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('featured_image')) {
-            if ($hotel->featured_image) {
-                Storage::disk('public')->delete($hotel->featured_image);
-            }
+            app(MediaLibraryService::class)->safeDeletePublicFile($hotel->featured_image);
             $data['featured_image'] = $request->file('featured_image')
                 ->store('hotels', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            app(MediaLibraryService::class)->safeDeletePublicFile($hotel->featured_image);
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         $data['amenities'] = $request->amenities ?? [];
         $data['room_types'] = $request->room_types ? json_decode($request->room_types, true) : [];
@@ -99,9 +104,7 @@ class HotelController extends Controller
     public function forceDelete($id)
     {
         $hotel = Hotel::withTrashed()->findOrFail($id);
-        if ($hotel->featured_image) {
-            Storage::disk('public')->delete($hotel->featured_image);
-        }
+        app(MediaLibraryService::class)->safeDeletePublicFile($hotel->featured_image);
         $hotel->forceDelete();
         return redirect()->route('admin.hotels.index')
             ->with('success', 'Hotel permanently deleted.');

@@ -40,9 +40,12 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Current Photo</h2>
-                    <img src="{{ $photo->image_url }}" class="w-full rounded mb-3">
-                    <input type="file" name="image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Upload new image to replace current one</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'image',
+                        'currentUrl' => $photo->image_path ? $photo->image_url : null,
+                        'previewClass' => 'w-full rounded border bg-gray-100',
+                        'hint' => 'Select from gallery or upload a new image to replace the current one.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

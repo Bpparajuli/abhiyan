@@ -56,6 +56,7 @@
         </div>
     </div>
 
+    @include('admin.content.partials._media-picker')
     @include('partials.inactivity-timer')
     @stack('scripts')
 </body>

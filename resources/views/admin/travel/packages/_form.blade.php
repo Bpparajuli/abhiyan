@@ -324,19 +324,21 @@
             <div class="bg-white rounded-lg shadow p-6 space-y-4">
                 <h2 class="text-lg font-semibold">Images</h2>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Featured Image</label>
-                    @if ($pkg && $pkg->featured_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($pkg->featured_image))
-                        <img src="{{ $pkg->featured_image_url }}" alt="{{ $pkg->name }}"
-                            class="mt-2 mb-2 w-full max-w-xs h-32 object-cover rounded border">
-                    @endif
-                    <input type="file" name="featured_image" accept="image/*"
-                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                    <p class="text-xs text-gray-500 mt-1">Leave empty to keep the current image.</p>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Featured Image</label>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'currentUrl' => ($pkg && $pkg->featured_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($pkg->featured_image)) ? $pkg->featured_image_url : null,
+                        'previewClass' => 'w-full max-w-xs h-32 object-cover rounded border bg-gray-100',
+                        'hint' => 'Select from gallery, upload a new image, or leave empty to keep the current image.',
+                    ])
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Social Sharing Image</label>
-                    <input type="file" name="social_image" accept="image/*"
-                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Social Sharing Image</label>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'social_image',
+                        'currentUrl' => ($pkg && $pkg->social_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($pkg->social_image)) ? media_url($pkg->social_image) : null,
+                        'previewClass' => 'w-full max-w-xs h-32 object-cover rounded border bg-gray-100',
+                    ])
                 </div>
             </div>
 
@@ -362,9 +364,11 @@
                     </div>
                 @endif
                 <div>
-                    <label class="block text-sm font-medium text-gray-700">Add Gallery Images</label>
-                    <input type="file" name="gallery_images[]" multiple accept="image/*"
-                        class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Add Gallery Images</label>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'gallery_images',
+                        'multiple' => true,
+                    ])
                 </div>
             </div>
         </div>

@@ -370,7 +370,6 @@
 </div>
 
 @once
-    @include('admin.content.partials._media-picker')
     @include('admin.content.partials._link-datalist')
 @endonce
 

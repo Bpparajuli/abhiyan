@@ -5,6 +5,26 @@
         <div class="container mx-auto px-4">
             <h1 class="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
 
+            @if (empty($items))
+                <div class="bg-white rounded-2xl border border-brand-primary/15 shadow-sm p-10 text-center max-w-2xl mx-auto">
+                    <div class="mx-auto w-14 h-14 rounded-full bg-brand-beige text-brand-primary flex items-center justify-center mb-5">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6M17 13l1.5 6M9 21h6M12 18v3" />
+                        </svg>
+                    </div>
+                    <h2 class="font-serif text-2xl font-semibold text-brand-primary mb-2">Your booking cart is empty</h2>
+                    <p class="text-brand-muted text-sm max-w-md mx-auto mb-7">
+                        Pick a Himalayan package, hotel, vehicle, guide, or estimate your trip budget first to start planning your journey.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="{{ route('packages.index') }}" class="ab-btn-primary">Explore Packages</a>
+                        <a href="{{ route('calculator.index') }}" class="ab-btn-outline">Plan Trip Budget</a>
+                        <a href="{{ route('booking.status') }}" class="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-brand-muted hover:text-brand-primary transition">
+                            Check Booking Status
+                        </a>
+                    </div>
+                </div>
+            @else
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <!-- Booking Form -->
                 <div class="lg:col-span-2">
@@ -119,9 +139,11 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
     </div>
 
+    @if (!empty($items))
     <script>
         // Mirror server-side BookingService::calculateTotal() rules.
         const items = @json($items);
@@ -187,4 +209,5 @@
 
         calculatePrice();
     </script>
+    @endif
 @endsection

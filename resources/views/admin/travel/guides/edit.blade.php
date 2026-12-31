@@ -92,14 +92,12 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Profile Image</h2>
-                    @if ($guide->profile_image)
-                        <div class="mb-3">
-                            <img src="{{ $guide->profile_image_url }}" class="w-32 h-32 object-cover rounded-full mb-2">
-                            <p class="text-xs text-gray-500">Current image</p>
-                        </div>
-                    @endif
-                    <input type="file" name="profile_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Leave empty to keep current image</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'profile_image',
+                        'currentUrl' => $guide->profile_image ? $guide->profile_image_url : null,
+                        'previewClass' => 'w-32 h-32 object-cover rounded-full border bg-gray-100',
+                        'hint' => 'Leave empty to keep current image, pick from gallery, or upload a new file.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">
@@ -107,13 +105,15 @@
                     @if ($guide->portfolio_images)
                         <div class="grid grid-cols-3 gap-2 mb-3">
                             @foreach ($guide->portfolio_images as $image)
-                                <img src="{{ Storage::url($image) }}" class="w-full h-20 object-cover rounded">
+                                <img src="{{ media_url($image) }}" class="w-full h-20 object-cover rounded">
                             @endforeach
                         </div>
                     @endif
-                    <input type="file" name="portfolio_images[]" multiple accept="image/*"
-                        class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Upload new images to replace current ones</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'portfolio_images',
+                        'multiple' => true,
+                        'hint' => 'Add more images from gallery or upload new files.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

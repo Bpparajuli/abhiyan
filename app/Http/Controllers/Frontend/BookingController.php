@@ -55,10 +55,6 @@ class BookingController extends Controller
     {
         $cart = Session::get('booking_cart', []);
 
-        if (empty($cart)) {
-            return redirect()->route('home')->with('error', 'Your cart is empty.');
-        }
-
         $items = [];
         foreach ($cart as $cartItem) {
             $item = $this->getItemByType($cartItem['type'], (int) $cartItem['id']);
@@ -168,7 +164,11 @@ class BookingController extends Controller
             ];
             Session::put('booking_cart', $cart);
 
-            return response()->json(['success' => true, 'message' => 'Item added to cart']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Item added to cart',
+                'cart_count' => count($cart),
+            ]);
         }
 
         return response()->json(['success' => false, 'message' => 'Item not found'], 404);

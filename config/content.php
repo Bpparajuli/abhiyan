@@ -83,7 +83,7 @@ return [
                         ['key' => 'home.hero.description', 'label' => 'Short Intro Paragraph', 'type' => 'textarea', 'default' => 'Technology-powered travel experiences designed for explorers, adventurers, and global travelers.'],
                         ['key' => 'home.hero.image', 'label' => 'Hero Background Image', 'type' => 'image', 'default' => 'images/hero-everest.jpg', 'size_hint' => 'Best: wide landscape photo, 1920×1080px'],
                         ['key' => 'home.hero.button_text', 'label' => 'Top Navigation Button Text', 'type' => 'text', 'default' => 'Plan My Journey'],
-                        ['key' => 'home.hero.button_link', 'label' => 'Top Navigation Button Link', 'type' => 'url', 'default' => '/booking/checkout', 'hint' => 'Choose a page or paste a custom URL.'],
+                        ['key' => 'home.hero.button_link', 'label' => 'Top Navigation Button Link', 'type' => 'url', 'default' => '/travel-calculator', 'hint' => 'Choose a page or paste a custom URL (e.g. /travel-calculator or /packages).'],
                     ],
                 ],
                 [

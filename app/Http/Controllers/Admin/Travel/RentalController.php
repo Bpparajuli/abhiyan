@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Travel;
 
 use App\Http\Controllers\Controller;
 use App\Models\Travel\Rental;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
 use App\Http\Requests\Admin\RentalRequest;
 
@@ -38,12 +38,20 @@ class RentalController extends Controller
     {
         $data = $request->validated();
 
+        $mediaService = app(MediaLibraryService::class);
+        $images = [];
+        foreach ((array) $request->input('images_selected', []) as $sel) {
+            if ($resolved = $mediaService->resolveToPublicPath($sel)) {
+                $images[] = $resolved;
+            }
+        }
         if ($request->hasFile('images')) {
-            $images = [];
             foreach ($request->file('images') as $image) {
                 $images[] = $image->store('rentals', 'public');
             }
-            $data['images'] = $images;
+        }
+        if (!empty($images)) {
+            $data['images'] = array_values(array_unique($images));
         }
 
         $data['features'] = $request->features ?? [];
@@ -53,7 +61,10 @@ class RentalController extends Controller
 
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('rentals', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected'], $data['images_selected']);
 
         Rental::create($data);
 
@@ -70,18 +81,22 @@ class RentalController extends Controller
     {
         $data = $request->validated();
 
-        if ($request->hasFile('images')) {
-            // Delete old images
-            if ($rental->images) {
-                foreach ($rental->images as $oldImage) {
-                    Storage::disk('public')->delete($oldImage);
+        $mediaService = app(MediaLibraryService::class);
+        $selectedImages = array_values(array_filter(array_map(
+            fn ($sel) => $mediaService->resolveToPublicPath($sel),
+            (array) $request->input('images_selected', [])
+        )));
+        if ($request->hasFile('images') || !empty($selectedImages)) {
+            $images = $rental->images ?? [];
+            foreach ($selectedImages as $p) {
+                $images[] = $p;
+            }
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $image) {
+                    $images[] = $image->store('rentals', 'public');
                 }
             }
-            $images = [];
-            foreach ($request->file('images') as $image) {
-                $images[] = $image->store('rentals', 'public');
-            }
-            $data['images'] = $images;
+            $data['images'] = array_values(array_unique($images));
         }
 
         $data['features'] = $request->features ?? [];
@@ -90,16 +105,18 @@ class RentalController extends Controller
         $data['is_featured'] = $request->has('is_featured');
 
         if ($request->hasFile('featured_image')) {
-            if ($rental->featured_image) {
-                Storage::disk('public')->delete($rental->featured_image);
-            }
+            $mediaService->safeDeletePublicFile($rental->featured_image);
             $data['featured_image'] = $request->file('featured_image')->store('rentals', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $mediaService->safeDeletePublicFile($rental->featured_image);
+            $data['featured_image'] = $selected;
         }
 
-        if ($rental->featured_image && !$request->hasFile('featured_image') && $request->remove_featured_image) {
-            Storage::disk('public')->delete($rental->featured_image);
+        if ($rental->featured_image && !$request->hasFile('featured_image') && !$request->filled('featured_image_selected') && $request->remove_featured_image) {
+            $mediaService->safeDeletePublicFile($rental->featured_image);
             $data['featured_image'] = null;
         }
+        unset($data['featured_image_selected'], $data['images_selected']);
 
         $rental->update($data);
 
@@ -125,10 +142,10 @@ class RentalController extends Controller
     public function forceDelete($id)
     {
         $rental = Rental::withTrashed()->findOrFail($id);
-        if ($rental->images) {
-            foreach ($rental->images as $image) {
-                Storage::disk('public')->delete($image);
-            }
+        $mediaService = app(MediaLibraryService::class);
+        $mediaService->safeDeletePublicFile($rental->featured_image);
+        foreach ($rental->images ?? [] as $image) {
+            $mediaService->safeDeletePublicFile($image);
         }
         $rental->forceDelete();
         return redirect()->route('admin.rentals.index')

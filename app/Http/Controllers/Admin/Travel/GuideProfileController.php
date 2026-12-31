@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin\Travel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GuideProfileRequest;
 use App\Models\Travel\GuideProfile;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class GuideProfileController extends Controller
 {
@@ -47,17 +47,28 @@ class GuideProfileController extends Controller
     {
         $data = $request->validated();
 
+        $mediaService = app(MediaLibraryService::class);
         if ($request->hasFile('profile_image')) {
             $data['profile_image'] = $request->file('profile_image')
                 ->store('guides', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('profile_image_selected'))) {
+            $data['profile_image'] = $selected;
         }
+        unset($data['profile_image_selected'], $data['portfolio_images_selected']);
 
+        $portfolio = [];
+        foreach ((array) $request->input('portfolio_images_selected', []) as $sel) {
+            if ($resolved = $mediaService->resolveToPublicPath($sel)) {
+                $portfolio[] = $resolved;
+            }
+        }
         if ($request->hasFile('portfolio_images')) {
-            $portfolio = [];
             foreach ($request->file('portfolio_images') as $image) {
                 $portfolio[] = $image->store('guides/portfolio', 'public');
             }
-            $data['portfolio_images'] = $portfolio;
+        }
+        if (!empty($portfolio)) {
+            $data['portfolio_images'] = array_values(array_unique($portfolio));
         }
 
         $data['languages'] = $request->languages ?? [];
@@ -84,25 +95,32 @@ class GuideProfileController extends Controller
     {
         $data = $request->validated();
 
+        $mediaService = app(MediaLibraryService::class);
         if ($request->hasFile('profile_image')) {
-            if ($guide->profile_image) {
-                Storage::disk('public')->delete($guide->profile_image);
-            }
+            $mediaService->safeDeletePublicFile($guide->profile_image);
             $data['profile_image'] = $request->file('profile_image')
                 ->store('guides', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('profile_image_selected'))) {
+            $mediaService->safeDeletePublicFile($guide->profile_image);
+            $data['profile_image'] = $selected;
         }
+        unset($data['profile_image_selected'], $data['portfolio_images_selected']);
 
-        if ($request->hasFile('portfolio_images')) {
-            if ($guide->portfolio_images) {
-                foreach ($guide->portfolio_images as $oldImage) {
-                    Storage::disk('public')->delete($oldImage);
+        $selectedPortfolio = array_values(array_filter(array_map(
+            fn ($sel) => $mediaService->resolveToPublicPath($sel),
+            (array) $request->input('portfolio_images_selected', [])
+        )));
+        if ($request->hasFile('portfolio_images') || !empty($selectedPortfolio)) {
+            $portfolio = $guide->portfolio_images ?? [];
+            foreach ($selectedPortfolio as $p) {
+                $portfolio[] = $p;
+            }
+            if ($request->hasFile('portfolio_images')) {
+                foreach ($request->file('portfolio_images') as $image) {
+                    $portfolio[] = $image->store('guides/portfolio', 'public');
                 }
             }
-            $portfolio = [];
-            foreach ($request->file('portfolio_images') as $image) {
-                $portfolio[] = $image->store('guides/portfolio', 'public');
-            }
-            $data['portfolio_images'] = $portfolio;
+            $data['portfolio_images'] = array_values(array_unique($portfolio));
         }
 
         $data['languages'] = $request->languages ?? [];
@@ -136,13 +154,10 @@ class GuideProfileController extends Controller
     {
         $guide = GuideProfile::withTrashed()->findOrFail($id);
 
-        if ($guide->profile_image) {
-            Storage::disk('public')->delete($guide->profile_image);
-        }
-        if ($guide->portfolio_images) {
-            foreach ($guide->portfolio_images as $image) {
-                Storage::disk('public')->delete($image);
-            }
+        $mediaService = app(MediaLibraryService::class);
+        $mediaService->safeDeletePublicFile($guide->profile_image);
+        foreach ($guide->portfolio_images ?? [] as $image) {
+            $mediaService->safeDeletePublicFile($image);
         }
 
         $guide->forceDelete();

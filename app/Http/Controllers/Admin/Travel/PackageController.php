@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PackageRequest;
 use App\Models\Travel\Destination;
 use App\Models\Travel\Package;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaLibraryService;
 use Illuminate\Support\Str;
 
 class PackageController extends Controller
@@ -34,12 +34,15 @@ class PackageController extends Controller
     {
         $data = $this->prepareData($request);
         $data['created_by'] = auth()->id();
+        $mediaService = app(MediaLibraryService::class);
         $data['featured_image'] = $request->hasFile('featured_image')
             ? $request->file('featured_image')->store('packages', 'public')
-            : 'packages/default.jpg';
+            : ($mediaService->resolveToPublicPath($request->input('featured_image_selected')) ?: 'packages/default.jpg');
 
         if ($request->hasFile('social_image')) {
             $data['social_image'] = $request->file('social_image')->store('packages/social', 'public');
+        } elseif ($selectedSocial = $mediaService->resolveToPublicPath($request->input('social_image_selected'))) {
+            $data['social_image'] = $selectedSocial;
         }
 
         [$gallery, $meta] = $this->handleGallery($request, null);
@@ -75,18 +78,21 @@ class PackageController extends Controller
         $data = $this->prepareData($request, $package);
         $data['updated_by'] = auth()->id();
 
+        $mediaService = app(MediaLibraryService::class);
         if ($request->hasFile('featured_image')) {
-            if ($package->featured_image) {
-                Storage::disk('public')->delete($package->featured_image);
-            }
+            $mediaService->safeDeletePublicFile($package->featured_image);
             $data['featured_image'] = $request->file('featured_image')->store('packages', 'public');
+        } elseif ($selectedFeatured = $mediaService->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $mediaService->safeDeletePublicFile($package->featured_image);
+            $data['featured_image'] = $selectedFeatured;
         }
 
         if ($request->hasFile('social_image')) {
-            if ($package->social_image) {
-                Storage::disk('public')->delete($package->social_image);
-            }
+            $mediaService->safeDeletePublicFile($package->social_image);
             $data['social_image'] = $request->file('social_image')->store('packages/social', 'public');
+        } elseif ($selectedSocial = $mediaService->resolveToPublicPath($request->input('social_image_selected'))) {
+            $mediaService->safeDeletePublicFile($package->social_image);
+            $data['social_image'] = $selectedSocial;
         }
 
         [$gallery, $meta] = $this->handleGallery($request, $package);
@@ -121,14 +127,11 @@ class PackageController extends Controller
     {
         $package = Package::withTrashed()->findOrFail($id);
 
-        if ($package->featured_image) {
-            Storage::disk('public')->delete($package->featured_image);
-        }
-        if ($package->social_image) {
-            Storage::disk('public')->delete($package->social_image);
-        }
+        $mediaService = app(MediaLibraryService::class);
+        $mediaService->safeDeletePublicFile($package->featured_image);
+        $mediaService->safeDeletePublicFile($package->social_image);
         foreach ($package->gallery_images ?? [] as $image) {
-            Storage::disk('public')->delete($image);
+            $mediaService->safeDeletePublicFile($image);
         }
 
         $package->forceDelete();
@@ -142,7 +145,8 @@ class PackageController extends Controller
         $data = $request->validated();
 
         $handled = [
-            'slug', 'featured_image', 'social_image', 'gallery_images', 'gallery_captions',
+            'slug', 'featured_image', 'featured_image_selected', 'social_image', 'social_image_selected',
+            'gallery_images', 'gallery_images_selected', 'gallery_captions',
             'new_gallery_captions', 'remove_gallery', 'destinations', 'primary_destination',
             'itinerary', 'inclusions', 'exclusions', 'faqs', 'status', 'is_active', 'is_featured',
             'traveler_types', 'activities', 'best_season', 'is_price_on_request',
@@ -286,13 +290,23 @@ class PackageController extends Controller
         $gallery = [];
         $meta = [];
 
+        $mediaService = app(MediaLibraryService::class);
         foreach ($existing as $index => $path) {
             if (in_array($path, $remove, true)) {
-                Storage::disk('public')->delete($path);
+                $mediaService->safeDeletePublicFile($path);
                 continue;
             }
             $gallery[] = $path;
             $meta[] = $this->clean($captions[$path] ?? ($existingMeta[$index] ?? ''));
+        }
+
+        foreach ((array) $request->input('gallery_images_selected', []) as $sel) {
+            if ($resolved = $mediaService->resolveToPublicPath($sel)) {
+                if (!in_array($resolved, $gallery, true)) {
+                    $gallery[] = $resolved;
+                    $meta[] = '';
+                }
+            }
         }
 
         if ($request->hasFile('gallery_images')) {

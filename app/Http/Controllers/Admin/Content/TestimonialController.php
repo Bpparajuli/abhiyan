@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin\Content;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TestimonialRequest;
 use App\Models\Content\Testimonial;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class TestimonialController extends Controller
 {
@@ -36,7 +36,10 @@ class TestimonialController extends Controller
 
         if ($request->hasFile('customer_photo')) {
             $data['customer_photo'] = $request->file('customer_photo')->store('testimonials', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('customer_photo_selected'))) {
+            $data['customer_photo'] = $selected;
         }
+        unset($data['customer_photo_selected']);
 
         $data['is_approved'] = $request->has('is_approved');
         $data['is_featured'] = $request->has('is_featured');
@@ -62,11 +65,13 @@ class TestimonialController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('customer_photo')) {
-            if ($testimonial->customer_photo) {
-                Storage::disk('public')->delete($testimonial->customer_photo);
-            }
+            app(MediaLibraryService::class)->safeDeletePublicFile($testimonial->customer_photo);
             $data['customer_photo'] = $request->file('customer_photo')->store('testimonials', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('customer_photo_selected'))) {
+            app(MediaLibraryService::class)->safeDeletePublicFile($testimonial->customer_photo);
+            $data['customer_photo'] = $selected;
         }
+        unset($data['customer_photo_selected']);
 
         $data['is_approved'] = $request->has('is_approved');
         $data['is_featured'] = $request->has('is_featured');
@@ -84,9 +89,7 @@ class TestimonialController extends Controller
 
     public function destroy(Testimonial $testimonial)
     {
-        if ($testimonial->customer_photo) {
-            Storage::disk('public')->delete($testimonial->customer_photo);
-        }
+        app(MediaLibraryService::class)->safeDeletePublicFile($testimonial->customer_photo);
         $testimonial->delete();
 
         return redirect()->route('admin.testimonials.index')

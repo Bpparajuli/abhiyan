@@ -29,11 +29,12 @@ class BlogPostRequest extends FormRequest
             'content' => 'required|string',
             'status' => 'required|in:draft,published,archived',
             'tags' => 'nullable|array',
-            'featured_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'featured_image' => 'required_without:featured_image_selected|nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'featured_image_selected' => 'nullable|string|max:255',
         ];
 
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
-            $rules['featured_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048';
+            $rules['featured_image'] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096';
         }
 
         return $rules;

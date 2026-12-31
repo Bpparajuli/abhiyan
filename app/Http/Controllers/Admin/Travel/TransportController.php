@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Travel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TransportRequest;
 use App\Models\Travel\Transport;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaLibraryService;
 
 class TransportController extends Controller
 {
@@ -41,7 +41,10 @@ class TransportController extends Controller
 
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('transports', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         Transport::create($data);
 
@@ -65,11 +68,13 @@ class TransportController extends Controller
         $data['is_featured'] = $request->has('is_featured');
 
         if ($request->hasFile('featured_image')) {
-            if ($transport->featured_image) {
-                Storage::disk('public')->delete($transport->featured_image);
-            }
+            app(MediaLibraryService::class)->safeDeletePublicFile($transport->featured_image);
             $data['featured_image'] = $request->file('featured_image')->store('transports', 'public');
+        } elseif ($selected = app(MediaLibraryService::class)->resolveToPublicPath($request->input('featured_image_selected'))) {
+            app(MediaLibraryService::class)->safeDeletePublicFile($transport->featured_image);
+            $data['featured_image'] = $selected;
         }
+        unset($data['featured_image_selected']);
 
         $transport->update($data);
 

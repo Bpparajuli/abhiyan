@@ -43,7 +43,10 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Customer Photo</h2>
-                    <input type="file" name="customer_photo" accept="image/*" class="mt-1 block w-full text-sm">
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'customer_photo',
+                        'previewClass' => 'w-24 h-24 rounded-full object-cover border bg-gray-100',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

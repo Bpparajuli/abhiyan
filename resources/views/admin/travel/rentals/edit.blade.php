@@ -97,11 +97,11 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
-                    @if($rental->featured_image)
-                        <img src="{{ Storage::url($rental->featured_image) }}" class="w-full h-32 object-cover rounded mb-3">
-                    @endif
-                    <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Recommended size: 1200x800px</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'currentUrl' => $rental->featured_image ? $rental->featured_image_url : null,
+                        'hint' => 'Recommended size: 1200x800px',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">
@@ -115,12 +115,15 @@
                     @if ($rental->images && count($rental->images) > 0)
                         <div class="grid grid-cols-3 gap-2 mb-3">
                             @foreach ($rental->images as $image)
-                                <img src="{{ Storage::url($image) }}" class="w-full h-20 object-cover rounded">
+                                <img src="{{ media_url($image) }}" class="w-full h-20 object-cover rounded">
                             @endforeach
                         </div>
                     @endif
-                    <input type="file" name="images[]" multiple accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Upload new images to replace current ones</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'images',
+                        'multiple' => true,
+                        'hint' => 'Add more images from gallery or upload new ones.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

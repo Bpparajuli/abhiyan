@@ -95,14 +95,11 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Featured Image</h2>
-                    @if ($hotel->featured_image)
-                        <div class="mb-3">
-                            <img src="{{ $hotel->featured_image_url }}" class="w-full h-32 object-cover rounded mb-2">
-                            <p class="text-xs text-gray-500">Current image</p>
-                        </div>
-                    @endif
-                    <input type="file" name="featured_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Leave empty to keep current image</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'featured_image',
+                        'currentUrl' => $hotel->featured_image ? $hotel->featured_image_url : null,
+                        'hint' => 'Leave empty to keep current image, pick from gallery, or upload a new file.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

@@ -24,7 +24,8 @@ class TransportRequest extends FormRequest
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'short_description' => 'nullable|string|max:500',
-            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'featured_image_selected' => 'nullable|string|max:255',
         ];
     }
 }

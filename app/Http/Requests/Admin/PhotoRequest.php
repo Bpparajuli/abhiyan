@@ -22,7 +22,8 @@ class PhotoRequest extends FormRequest
             'price' => 'nullable|numeric|min:0',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'image' => 'required_without:image_selected|nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'image_selected' => 'nullable|string|max:255',
         ];
 
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {

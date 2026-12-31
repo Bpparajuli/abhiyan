@@ -87,15 +87,20 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Profile Image</h2>
-                    <input type="file" name="profile_image" accept="image/*" class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Recommended: 400x400px square image</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'profile_image',
+                        'previewClass' => 'w-32 h-32 object-cover rounded-full border bg-gray-100',
+                        'hint' => 'Recommended: 400x400px square image',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Portfolio Images</h2>
-                    <input type="file" name="portfolio_images[]" multiple accept="image/*"
-                        class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">You can select multiple images</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'portfolio_images',
+                        'multiple' => true,
+                        'hint' => 'Select multiple images from gallery or upload new ones.',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

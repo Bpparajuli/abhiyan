@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin\Travel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\DestinationRequest;
 use App\Models\Travel\Destination;
+use App\Services\MediaLibraryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class DestinationController extends Controller
 {
@@ -72,19 +72,27 @@ class DestinationController extends Controller
     public function store(DestinationRequest $request)
     {
         $data = $request->validated();
-        unset($data['featured_image'], $data['gallery_images']);
+        unset($data['featured_image'], $data['gallery_images'], $data['featured_image_selected'], $data['gallery_images_selected']);
 
+        $mediaService = app(MediaLibraryService::class);
         if ($request->hasFile('featured_image')) {
             $data['featured_image'] = $request->file('featured_image')->store('destinations', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $data['featured_image'] = $selected;
         }
 
         $gallery = [];
+        foreach ((array) $request->input('gallery_images_selected', []) as $sel) {
+            if ($resolved = $mediaService->resolveToPublicPath($sel)) {
+                $gallery[] = $resolved;
+            }
+        }
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $image) {
                 $gallery[] = $image->store('destinations/gallery', 'public');
             }
         }
-        $data['gallery_images'] = $gallery ?: null;
+        $data['gallery_images'] = $gallery ? array_values(array_unique($gallery)) : null;
 
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
@@ -118,13 +126,15 @@ class DestinationController extends Controller
         }
 
         $data = $request->validated();
-        unset($data['featured_image'], $data['gallery_images']);
+        unset($data['featured_image'], $data['gallery_images'], $data['featured_image_selected'], $data['gallery_images_selected']);
 
+        $mediaService = app(MediaLibraryService::class);
         if ($request->hasFile('featured_image')) {
-            if ($destination->featured_image) {
-                Storage::disk('public')->delete($destination->featured_image);
-            }
+            $mediaService->safeDeletePublicFile($destination->featured_image);
             $data['featured_image'] = $request->file('featured_image')->store('destinations', 'public');
+        } elseif ($selected = $mediaService->resolveToPublicPath($request->input('featured_image_selected'))) {
+            $mediaService->safeDeletePublicFile($destination->featured_image);
+            $data['featured_image'] = $selected;
         }
 
         $remove = $request->input('remove_gallery', []);
@@ -133,9 +143,15 @@ class DestinationController extends Controller
             ->values()
             ->all();
 
-        // Delete removed files.
+        // Safely delete removed non-shared files.
         foreach ($remove as $path) {
-            Storage::disk('public')->delete($path);
+            $mediaService->safeDeletePublicFile($path);
+        }
+
+        foreach ((array) $request->input('gallery_images_selected', []) as $sel) {
+            if ($resolved = $mediaService->resolveToPublicPath($sel)) {
+                $gallery[] = $resolved;
+            }
         }
 
         if ($request->hasFile('gallery_images')) {
@@ -144,7 +160,7 @@ class DestinationController extends Controller
             }
         }
 
-        $data['gallery_images'] = $gallery ?: null;
+        $data['gallery_images'] = $gallery ? array_values(array_unique($gallery)) : null;
         $data['is_active'] = $request->boolean('is_active');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['display_order'] = (int) ($request->input('display_order') ?? 0);
@@ -166,11 +182,10 @@ class DestinationController extends Controller
             return back()->with('error', "Cannot delete this destination because it is linked to {$packageCount} package(s). Remove the association first.");
         }
 
-        if ($destination->featured_image) {
-            Storage::disk('public')->delete($destination->featured_image);
-        }
+        $mediaService = app(MediaLibraryService::class);
+        $mediaService->safeDeletePublicFile($destination->featured_image);
         foreach ($destination->gallery_images ?? [] as $image) {
-            Storage::disk('public')->delete($image);
+            $mediaService->safeDeletePublicFile($image);
         }
 
         $destination->delete();

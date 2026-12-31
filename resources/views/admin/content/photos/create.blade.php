@@ -38,8 +38,10 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Photo File</h2>
-                    <input type="file" name="image" accept="image/*" required class="mt-1 block w-full text-sm">
-                    <p class="text-xs text-gray-500 mt-1">Max 5MB. JPG, PNG, WebP</p>
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'image',
+                        'hint' => 'Select from gallery or upload a new image (max 5MB, JPG/PNG/WebP).',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

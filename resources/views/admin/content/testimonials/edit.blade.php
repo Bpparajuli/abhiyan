@@ -44,12 +44,11 @@
             <div class="space-y-6">
                 <div class="bg-white rounded-lg shadow p-6">
                     <h2 class="text-lg font-semibold mb-4">Customer Photo</h2>
-                    @if ($testimonial->customer_photo)
-                        <div class="mb-3">
-                            <img src="{{ $testimonial->customer_photo_url }}" class="w-24 h-24 rounded-full object-cover">
-                        </div>
-                    @endif
-                    <input type="file" name="customer_photo" accept="image/*" class="mt-1 block w-full text-sm">
+                    @include('admin.content.partials._gallery-field', [
+                        'name' => 'customer_photo',
+                        'currentUrl' => $testimonial->customer_photo ? $testimonial->customer_photo_url : null,
+                        'previewClass' => 'w-24 h-24 rounded-full object-cover border bg-gray-100',
+                    ])
                 </div>
 
                 <div class="bg-white rounded-lg shadow p-6">

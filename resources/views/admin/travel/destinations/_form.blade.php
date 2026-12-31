@@ -111,13 +111,11 @@
                 <h2 class="text-lg font-semibold mb-4">Images</h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Featured Image</label>
-                        @if ($dest && $dest->featured_image)
-                            <img src="{{ $dest->featured_image_url }}" alt="{{ $dest->name }}"
-                                class="mt-2 mb-2 w-full h-32 object-cover rounded border">
-                        @endif
-                        <input type="file" name="featured_image" accept="image/*"
-                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Featured Image</label>
+                        @include('admin.content.partials._gallery-field', [
+                            'name' => 'featured_image',
+                            'currentUrl' => ($dest && $dest->featured_image) ? $dest->featured_image_url : null,
+                        ])
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Gallery Images</label>
@@ -136,8 +134,10 @@
                                 @endforeach
                             </div>
                         @endif
-                        <input type="file" name="gallery_images[]" multiple accept="image/*"
-                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        @include('admin.content.partials._gallery-field', [
+                            'name' => 'gallery_images',
+                            'multiple' => true,
+                        ])
                     </div>
                 </div>
             </div>

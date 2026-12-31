@@ -141,6 +141,8 @@ Route::prefix('admin')
 
             Route::get('/media', [AdminMediaController::class, 'index'])->name('media.index');
             Route::get('/media/picker', [AdminMediaController::class, 'picker'])->name('media.picker');
+            Route::post('/media/sync', [AdminMediaController::class, 'sync'])->name('media.sync');
+            Route::post('/media/select', [AdminMediaController::class, 'select'])->name('media.select');
             Route::post('/media', [AdminMediaController::class, 'store'])->name('media.store');
             Route::post('/media/{media}/alt', [AdminMediaController::class, 'updateAlt'])->name('media.alt');
             Route::delete('/media/{media}', [AdminMediaController::class, 'destroy'])->name('media.destroy');

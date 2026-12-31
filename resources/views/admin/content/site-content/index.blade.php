@@ -237,7 +237,7 @@
                                                             <button type="button"
                                                                 @click="window.cmsPickImage(item => { path = item.path; url = item.url; dirty = true; window.__cmsDirty = true; })"
                                                                 class="px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold hover:bg-indigo-100">
-                                                                Choose / Upload Image
+                                                                Select from Gallery
                                                             </button>
                                                             <button type="button" x-show="path" @click="path = ''; url = '{{ asset('images/placeholder.jpg') }}'; dirty = true; window.__cmsDirty = true;"
                                                                 class="px-3 py-1.5 border border-gray-200 text-gray-600 rounded-lg text-xs hover:bg-gray-50">
@@ -365,7 +365,6 @@
         @endif
     </div>
 
-    @include('admin.content.partials._media-picker')
     @include('admin.content.partials._link-datalist')
 
     <script>
